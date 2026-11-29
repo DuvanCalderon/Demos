@@ -38,6 +38,10 @@
 .task-classify-row label{font-size:.85rem}.task-order-item{display:flex;align-items:center;gap:12px;padding:9px 10px;background:#101d30;border:1px solid var(--line);border-radius:11px}.task-order-item>span{flex:1;font-size:.85rem}
 .task-order-item .row{margin:0;flex-wrap:nowrap}.task-order-item button{min-width:38px;padding:7px 10px}.task-order-item small{color:var(--mint)}
 @media(max-width:520px){.task-classify-row{grid-template-columns:1fr}.task-order-item .row{gap:3px}}
+
+.sound-toggle{margin-left:auto;padding:7px 11px;font-size:.8rem;border:1px solid #63728a;background:#1a2a42;border-radius:999px;white-space:nowrap}
+.sound-toggle[aria-pressed="false"]{color:var(--muted);background:#141d2e}
+@media(max-width:500px){.sound-toggle{margin-left:0}}
 </style></head><body><header><a href="https://duvancalderon.github.io/Demos/">← Learning Studio</a><span class="eyebrow">BACKEND / CLASE 12</span></header><main>
 <section class="hero"><div><span class="eyebrow">AUTHENTICATION LAB · APRENDE HACIENDO</span><h1>Cookie <span>&amp;</span><br>Session Lab</h1><p>HTTP no recuerda por sí mismo quién eres. Descubre cómo una tienda puede reconocerte entre solicitudes, cuándo expira una sesión y cómo proteger sus cookies.</p><div class="row"><button class="primary" data-go="concepts">Explorar conceptos →</button><button data-go="session">Iniciar el laboratorio</button></div></div><div class="panel"><div class="three"><div class="stat"><b id="points">0</b><small>Puntos</small></div><div class="stat"><b id="done">0/18</b><small>Primera vuelta</small></div><div class="stat"><b id="requests">0</b><small>Solicitudes</small></div></div><p>Progreso de aprendizaje</p><progress id="progress" max="18" value="0" aria-label="Retos resueltos"></progress><div class="row"><button id="resetAll">Reiniciar progreso</button></div><small id="storageMsg">Solo se guarda el progreso local; ninguna cookie o credencial real.</small></div></section>
 <nav role="tablist" aria-label="Laboratorios"><button role="tab" data-tab="concepts" aria-controls="concepts" aria-selected="true">01 · Conceptos</button><button role="tab" data-tab="session" aria-controls="session" aria-selected="false">02 · Sesiones</button><button role="tab" data-tab="security" aria-controls="security" aria-selected="false">03 · Seguridad</button><button role="tab" data-tab="tokens" aria-controls="tokens" aria-selected="false">04 · JWT</button><button role="tab" data-tab="quiz" aria-controls="quiz" aria-selected="false">05 · Retos</button></nav>
@@ -68,7 +72,7 @@
         <button id="nextReviewRound" hidden disabled>Iniciar siguiente ronda</button>
       </div>
       <div id="reviewLock" class="notice" aria-live="polite">Completa la primera vuelta de los 18 retos (en cualquier orden) para desbloquear el repaso. Un error o la consulta de la solución cuentan como intento de primera vuelta.</div>
-      <div class="row"><span id="qCount" class="pill"></span><span id="taskType" class="pill">Práctica</span></div>
+      <div class="row"><span id="qCount" class="pill"></span><span id="taskType" class="pill">Práctica</span><button type="button" id="soundToggle" class="sound-toggle" aria-pressed="true" title="Activar o silenciar sonidos de respuestas">🔊 Sonidos activados</button></div>
       <div id="modeCaption" class="review-mode-label">PRIMERA VUELTA</div>
       <h2 id="question"></h2>
       <p id="taskInstructions" class="task-instructions"></p>
@@ -235,6 +239,46 @@ function answerOrder(t,a){return Array.isArray(a.order)&&a.order.length===t.item
 function taskReady(t,a){if(t.kind==="order")return true;const n=t.kind==="text"?1:t.kind==="fields"||t.kind==="config"?t.fields.length:t.items.length;return Array.from({length:n},(_,i)=>String(a.answers[i]??"").trim().length>0).every(Boolean)}
 function taskGrade(t,a){if(t.kind==="order")return answerOrder(t,a).every((id,i)=>id===i);if(t.kind==="text")return validators[t.validator](a.answers[0]);if(t.kind==="classify")return t.correct.every((x,i)=>canon(a.answers[i])===canon(x));return t.fields.every((x,i)=>x.validator?validators[x.validator](a.answers[i]):canon(a.answers[i])===canon(x.answer))}
 
+// Feedback breve sintetizado con Web Audio: no necesita archivos de audio externos.
+// El contexto solo se inicia después del clic del usuario (políticas de autoplay).
+const soundPrefKey="cookie-session-lab-sound-v1";
+let soundEnabled=true;
+try{soundEnabled=localStorage.getItem(soundPrefKey)!=="off"}catch(e){}
+let feedbackAudio=null;
+function renderSoundToggle(){
+ const button=$("soundToggle");
+ button.setAttribute("aria-pressed",String(soundEnabled));
+ button.textContent=soundEnabled?"🔊 Sonidos activados":"🔇 Sonidos silenciados";
+}
+function playFeedbackSound(correct){
+ if(!soundEnabled||typeof window==="undefined")return;
+ try{
+  const AudioCtor=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtor)return;
+  if(!feedbackAudio||feedbackAudio.state==="closed")feedbackAudio=new AudioCtor();
+  if(feedbackAudio.state==="suspended")void feedbackAudio.resume().catch(()=>{});
+  const now=feedbackAudio.currentTime;
+  const frequencies=correct?[523.25,659.25,783.99]:[330,247];
+  frequencies.forEach((frequency,i)=>{
+   const start=now+i*(correct?.09:.12),duration=correct?.18:.21;
+   const oscillator=feedbackAudio.createOscillator(),gain=feedbackAudio.createGain();
+   oscillator.type=correct?"sine":"triangle";
+   oscillator.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(.0001,start);
+   gain.gain.exponentialRampToValueAtTime(correct?.055:.045,start+.022);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   oscillator.connect(gain);gain.connect(feedbackAudio.destination);
+   oscillator.start(start);oscillator.stop(start+duration+.02);
+  });
+ }catch(e){/* Audio no disponible: mantener intactos los ejercicios. */}
+}
+$("soundToggle").onclick=()=>{
+ soundEnabled=!soundEnabled;
+ try{localStorage.setItem(soundPrefKey,soundEnabled?"on":"off")}catch(e){}
+ renderSoundToggle();
+};
+renderSoundToggle();
+
 let qi=progress.qi;
 function currentAttempt(){return progress.exercises[qi][progress.mode==="review"?"review":"first"]}
 function reviewRoundFinished(){return progress.reviewRound.length>0&&progress.reviewRound.every(i=>progress.exercises[i].review.evaluated)}
@@ -335,7 +379,9 @@ function nextReviewRound(){if(progress.mode!=="review"||!reviewRoundFinished()||
 $("check").onclick=()=>{
  const a=currentAttempt(),e=progress.exercises[qi],t=tasks[qi];if(a.graded||!taskReady(t,a))return;
  a.attempts++;a.evaluated=true;if(progress.mode==="first")e.firstDone=true;
- if(taskGrade(t,a)){
+ const isCorrect=taskGrade(t,a);
+ playFeedbackSound(isCorrect);
+ if(isCorrect){
   a.graded=true;a.feedback="¡Correcto! "+t.explain;a.kind="good";
   if(progress.mode==="first"){if(!a.revealed&&!progress.solved.includes(qi))progress.solved.push(qi)}
   else if(!a.hadError&&!a.revealed){e.needsReview=false;a.feedback="¡Repaso superado sin fallos! "+t.explain}
