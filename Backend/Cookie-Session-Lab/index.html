@@ -1,8 +1,36 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101322"><title>Cookie & Session Lab · Backend 12</title><style>
 :root{color-scheme:dark;--bg:#0a0d18;--panel:#131b2d;--line:#303c55;--text:#f3f5fc;--muted:#b2bfd2;--mint:#72ead1;--gold:#ffc38b;--purple:#b9a4ff;--red:#ffa2b0}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#352646,transparent 42%),radial-gradient(ellipse at 0 40%,#14313d,transparent 45%),var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main,header,footer{max-width:1240px;margin:auto;padding:20px 28px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #303c5566}a{color:var(--mint)}header a{text-decoration:none;font-weight:700}h1,h2,h3{letter-spacing:-.035em;line-height:1.2;margin:0 0 10px}h1{font-size:clamp(2.5rem,5vw,4.5rem);letter-spacing:-.07em}h2{font-size:1.65rem}h3{font-size:1.15rem}p{color:var(--muted);margin:7px 0 14px}small{color:var(--muted)}button,input,select{font:inherit;color:var(--text)}button,select{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#1b2940}button{cursor:pointer;font-weight:650;transition:background .18s,transform .18s,border-color .18s}button:hover{background:#2c3c58;border-color:#7891af}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--purple);outline-offset:3px}.primary{background:linear-gradient(135deg,#91f3de,#56d6b9);color:#102b25;border-color:#8ef1d7}.primary:hover{background:#b0f8e7}.eyebrow{font-size:.72rem;letter-spacing:.13em;font-weight:800;color:var(--mint)}.hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #47516b;border-radius:25px;padding:clamp(20px,4vw,42px);display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:24px;background:linear-gradient(115deg,#172238,#27233c 70%,#203a42);margin:12px 0 22px}.hero:before{position:absolute;content:"";inset:0;z-index:-1;background-image:linear-gradient(#b9a4ff0c 1px,transparent 1px),linear-gradient(90deg,#b9a4ff0c 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(90deg,transparent,#000)}.hero h1 span{color:var(--gold)}.panel{min-width:0;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.1vw,24px);background:linear-gradient(145deg,#18243a,#111929 80%);box-shadow:0 14px 40px #0002}.hero .panel{background:#0c1423e8}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:10px;background:#1c2b42;border:1px solid #35465f;border-radius:12px}.stat b{display:block;font-size:1.5rem;color:var(--mint);font-variant-numeric:tabular-nums}.stat small{font-size:.76rem}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.row:last-child{margin-bottom:0}progress{width:100%;height:10px;accent-color:var(--mint)}nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:5px;background:#0d1425f2;border:1px solid var(--line);padding:6px;border-radius:14px;backdrop-filter:blur(12px);margin:0 0 18px}nav button{flex:1;background:transparent;border:0;font-size:.85rem;white-space:nowrap}nav button[aria-selected=true]{background:#203f40;color:var(--mint);box-shadow:inset 0 0 0 1px #498b80}.field{display:grid;gap:5px;margin:10px 0}.field label,.field>span{color:var(--muted);font-size:.85rem}select{width:100%;min-width:0}input[type=checkbox]{accent-color:var(--mint);width:16px;height:16px}.switches{display:flex;flex-wrap:wrap;gap:10px}.switches label{display:flex;align-items:center;gap:5px;font-size:.85rem}.notice{padding:12px 14px;border-left:3px solid var(--purple);background:#171e36;border-radius:9px;margin:12px 0;color:#dce4f6;overflow-wrap:anywhere}.notice.good{border-color:var(--mint);background:#15382e;color:#b6f6df}.notice.bad{border-color:var(--red);background:#3d2131;color:#ffd4dc}pre{margin:8px 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:52px;background:#090f1c;color:#c7defc;border:1px solid #2b3c55;padding:12px;border-radius:10px;font:12px/1.6 ui-monospace,monospace}.board{background:#0b1323;border:1px solid #32445f;border-radius:16px;padding:16px;background-image:linear-gradient(#91b6ff09 1px,transparent 1px),linear-gradient(90deg,#91b6ff09 1px,transparent 1px);background-size:22px 22px}.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;margin:16px 0}.node{display:grid;justify-items:center;gap:5px;background:#182940;border:1px solid #3c506d;border-radius:13px;padding:14px 4px;min-width:0;text-align:center}.node svg{width:35px;height:35px;fill:none;stroke:currentColor;stroke-width:1.6;color:var(--purple);stroke-linejoin:round;stroke-linecap:round}.node[aria-pressed=true],.node.active{border-color:var(--mint);background:#163d39;box-shadow:0 0 22px #72ead127}.node.active{animation:glow .5s ease}@keyframes glow{50%{transform:translateY(-4px)}}.arrow{color:var(--gold);font-size:1.1rem}.node strong{font-size:.85rem}.node small{font-size:.7rem}.story{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.stepbar{display:flex;gap:5px;margin:10px 0}.stepbar span{flex:1;height:5px;border-radius:10px;background:#2d3e55}.stepbar span.on{background:var(--mint)}.label{color:var(--muted);font-size:.8rem}.pill{display:inline-flex;border:1px solid #39665e;background:#183c37;color:var(--mint);font-size:.75rem;padding:5px 10px;border-radius:999px;font-weight:750}.pill.off{border-color:#674451;background:#39212e;color:var(--red)}.split{display:grid;grid-template-columns:1.05fr 1fr;gap:16px}.browserbar{display:flex;gap:5px;align-items:center;background:#1b2b41;padding:9px;border-radius:9px;margin-bottom:10px;color:var(--muted);font:11px ui-monospace,monospace}.dot{width:8px;height:8px;border-radius:100%;background:var(--gold)}.dot:nth-child(2){background:var(--purple)}.dot:nth-child(3){background:var(--mint)}.shop{background:linear-gradient(130deg,#26394a,#25213e);padding:16px;border:1px solid #48546c;border-radius:13px;margin:10px 0}.shop strong{font-size:1.25rem}.shop p{margin:4px 0}.log{max-height:170px;overflow:auto}.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.compare button{text-align:left;padding:14px}.compare button[aria-pressed=true]{border-color:var(--mint);background:#173c39}.jwtparts{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.jwtparts button{flex:1;min-width:90px;color:var(--purple);font:12px ui-monospace,monospace}.jwtparts button:nth-child(2){color:var(--gold)}.jwtparts button:nth-child(3){color:var(--mint)}.jwtparts button[aria-pressed=true]{background:#314362;border-color:#a0b2ff}.choice{display:block;width:100%;text-align:left;margin:7px 0}.choice[aria-pressed=true]{border-color:var(--mint);background:#1d453d}.choice.correct{border-color:var(--mint);color:var(--mint)}.choice.wrong{border-color:var(--red);color:var(--red)}.mini{border:1px solid var(--line);padding:14px;border-radius:12px;margin-top:12px;background:#0d192a}.stack{display:grid;gap:10px}.summary{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e192a}.summary b{color:var(--gold)}[hidden]{display:none!important}footer{border-top:1px solid var(--line);font-size:.83rem;color:var(--muted);margin-top:30px}section[role=tabpanel]{scroll-margin-top:85px}@media(max-width:760px){main,header,footer{padding:16px}.hero,.grid,.split,.story{grid-template-columns:1fr}.hero{padding:20px}.hero h1{font-size:3rem}nav{position:static}nav button{flex:1 1 28%;font-size:.77rem;padding:8px 4px}.flow{gap:4px}.node small{display:none}.node strong{font-size:.76rem}.stat{padding:8px}.stat b{font-size:1.2rem}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Navegación persistente y repaso espaciado por errores */
+.practice-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,290px);gap:16px;align-items:start}
+.practice-main{min-width:0}
+.exercise-sidebar{position:sticky;top:84px}
+.exercise-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+.exercise-number{padding:7px 0;min-width:0;min-height:42px;border:2px solid #647087;background:#303b4d;color:#f2f4fa;border-radius:10px;font-weight:800}
+.exercise-number.passed{background:#145d48;border-color:#52cca0;color:#ddffef}
+.exercise-number.review-needed{background:#782d43;border-color:#ff97aa;color:#fff1f3}
+.exercise-number.current{outline:3px solid var(--purple);outline-offset:2px}
+.exercise-number:disabled{opacity:.25}
+.exercise-number:hover:not(:disabled){filter:brightness(1.2)}
+.exercise-legend{display:grid;gap:5px;font-size:.79rem;color:var(--muted);margin-top:14px}
+.legend-dot{display:inline-block;width:13px;height:13px;border:2px solid #657187;background:#303b4d;vertical-align:middle;border-radius:4px;margin-right:7px}
+.legend-dot.passed{background:#145d48;border-color:#52cca0}.legend-dot.review-needed{background:#782d43;border-color:#ff97aa}
+.legend-dot.current{outline:2px solid var(--purple);outline-offset:2px}
+.practice-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.practice-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.practice-metrics .stat{flex:1 1 115px}.practice-metrics .stat b{font-size:1.15rem}
+.review-pending{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.review-pending ul{max-height:210px;overflow:auto;margin:7px 0;padding-left:20px}
+.review-pending li{font-size:.83rem;margin-bottom:6px;color:var(--muted)}
+.review-pending strong{color:var(--text)}
+.review-mode-label{font-size:.78rem;font-weight:800;color:var(--purple);letter-spacing:.05em}
+.review-complete{color:var(--mint);font-weight:700}
+@media(max-width:930px){.practice-layout{grid-template-columns:minmax(0,1fr)}.exercise-sidebar{position:static}.exercise-grid{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(max-width:500px){.exercise-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.exercise-number{min-height:43px}.practice-controls button{flex:1 1 140px}}
+
 </style></head><body><header><a href="https://duvancalderon.github.io/Demos/">← Learning Studio</a><span class="eyebrow">BACKEND / CLASE 12</span></header><main>
-<section class="hero"><div><span class="eyebrow">AUTHENTICATION LAB · APRENDE HACIENDO</span><h1>Cookie <span>&amp;</span><br>Session Lab</h1><p>HTTP no recuerda por sí mismo quién eres. Descubre cómo una tienda puede reconocerte entre solicitudes, cuándo expira una sesión y cómo proteger sus cookies.</p><div class="row"><button class="primary" data-go="concepts">Explorar conceptos →</button><button data-go="session">Iniciar el laboratorio</button></div></div><div class="panel"><div class="three"><div class="stat"><b id="points">0</b><small>Puntos</small></div><div class="stat"><b id="done">0/18</b><small>Retos</small></div><div class="stat"><b id="requests">0</b><small>Solicitudes</small></div></div><p>Progreso de aprendizaje</p><progress id="progress" max="18" value="0" aria-label="Retos resueltos"></progress><div class="row"><button id="resetAll">Reiniciar progreso</button></div><small id="storageMsg">Solo se guarda el progreso local; ninguna cookie o credencial real.</small></div></section>
+<section class="hero"><div><span class="eyebrow">AUTHENTICATION LAB · APRENDE HACIENDO</span><h1>Cookie <span>&amp;</span><br>Session Lab</h1><p>HTTP no recuerda por sí mismo quién eres. Descubre cómo una tienda puede reconocerte entre solicitudes, cuándo expira una sesión y cómo proteger sus cookies.</p><div class="row"><button class="primary" data-go="concepts">Explorar conceptos →</button><button data-go="session">Iniciar el laboratorio</button></div></div><div class="panel"><div class="three"><div class="stat"><b id="points">0</b><small>Puntos</small></div><div class="stat"><b id="done">0/18</b><small>Primera vuelta</small></div><div class="stat"><b id="requests">0</b><small>Solicitudes</small></div></div><p>Progreso de aprendizaje</p><progress id="progress" max="18" value="0" aria-label="Retos resueltos"></progress><div class="row"><button id="resetAll">Reiniciar progreso</button></div><small id="storageMsg">Solo se guarda el progreso local; ninguna cookie o credencial real.</small></div></section>
 <nav role="tablist" aria-label="Laboratorios"><button role="tab" data-tab="concepts" aria-controls="concepts" aria-selected="true">01 · Conceptos</button><button role="tab" data-tab="session" aria-controls="session" aria-selected="false">02 · Sesiones</button><button role="tab" data-tab="security" aria-controls="security" aria-selected="false">03 · Seguridad</button><button role="tab" data-tab="tokens" aria-controls="tokens" aria-selected="false">04 · JWT</button><button role="tab" data-tab="quiz" aria-controls="quiz" aria-selected="false">05 · Retos</button></nav>
 <section id="concepts" role="tabpanel"><article class="panel"><span class="eyebrow">EXPLORADOR DE ARQUITECTURA</span><h2>¿Cómo te recuerda una web?</h2><p>Selecciona los componentes y reproduce los escenarios. Imagina que la tienda Capi Bolis entrega un comprobante con un número de pedido: la cookie puede transportar un identificador, y el servidor guarda la información asociada.</p><div class="board"><div class="row"><span class="pill">HTTP · SIN ESTADO</span><small>Selecciona un componente para inspeccionarlo.</small></div><div class="flow">
 <button class="node" data-concept="browser" aria-pressed="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="26" rx="3"/><path d="M24 33v8M14 41h20M5 13h38"/></svg><strong>Navegador</strong><small>Cookie jar</small></button><span class="arrow">⇄</span>
@@ -15,13 +43,101 @@
 <div class="row"><button id="login" class="primary">Iniciar sesión</button><button id="profile">GET /perfil</button><button id="addCart">Añadir boli</button><button id="logout">Cerrar sesión</button></div><div class="row"><button id="savePref">Guardar idioma</button><button id="clearCookie">Borrar sid local</button><button id="closeBrowser">Cerrar y reabrir navegador</button><button id="invalidate">Revocar sesiones</button></div><div class="summary"><b id="clock">T + 0 min</b><div class="row"><button id="plus1">+1 min</button><button id="plus5">+5 min</button><button id="plus15">+15 min</button><button id="resetSession">Restaurar simulación</button></div><small>Reloj virtual: la sesión tiene expiración absoluta, no se renueva al usarla.</small></div></article><article class="panel"><span class="eyebrow">MONITOR / ESTADO</span><h2>Inspector de tráfico</h2><div class="flow"><div class="node"><strong>Cliente</strong><small id="browserLabel">A</small></div><span class="arrow">⇄</span><div class="node"><strong>HTTP</strong><small>Cabeceras</small></div><span class="arrow">⇄</span><div class="node"><strong>Servidor</strong><small id="sessionCount">0 sesiones</small></div></div><small>Última solicitud</small><pre id="req" aria-live="polite">Sin solicitud.</pre><small>Última respuesta</small><pre id="res" aria-live="polite">Sin respuesta.</pre><small>Cookie jar del navegador activo (inspector simulado)</small><pre id="jar"></pre><small>Session store del servidor</small><pre id="store"></pre><small>Registro de eventos</small><pre id="events" class="log"></pre></article></div><div class="notice">Este es un modelo en memoria: no usa document.cookie, no abre un servidor ni realiza autenticación real. El cierre del navegador se simula explícitamente; no pretende reproducir todas las políticas de restauración de navegadores.</div></section>
 <section id="security" role="tabpanel" hidden><div class="grid"><article class="panel"><span class="eyebrow">SIMULADOR 02 · COOKIE BUILDER</span><h2>Construye una cookie segura</h2><p>Modifica atributos y el contexto de una solicitud para comprobar qué permitiría el navegador en este modelo.</p><div class="switches"><label><input type="checkbox" id="secure" checked> Secure</label><label><input type="checkbox" id="httpOnly" checked> HttpOnly</label></div><div class="field"><label for="sameSite">SameSite</label><select id="sameSite"><option>Lax</option><option>Strict</option><option>None</option></select></div><div class="field"><label for="scope">Path de la cookie</label><select id="scope"><option>/</option><option>/cuenta</option></select></div><div class="field"><label for="scheme">Protocolo de la petición</label><select id="scheme"><option>HTTPS</option><option>HTTP</option></select></div><div class="field"><label for="context">Contexto de la petición</label><select id="context"><option value="same">Mismo sitio</option><option value="top">Otro sitio → navegación superior GET</option><option value="post">Otro sitio → formulario POST</option><option value="embed">Otro sitio → recurso incrustado GET</option></select></div><div class="field"><label for="target">Ruta de destino</label><select id="target"><option>/cuenta/perfil</option><option>/catalogo</option><option>/cuentax</option></select></div><div class="row"><button id="secTest" class="primary">Evaluar configuración</button><button id="secReset">Restaurar segura</button></div></article><article class="panel"><span class="eyebrow">EVALUACIÓN</span><h2>¿Qué permite el navegador?</h2><small>Set-Cookie emitido por HTTPS en el modelo</small><pre id="setCookie"></pre><div class="stack"><div class="summary"><small>Almacenamiento de la cookie</small><div id="accepted"></div></div><div class="summary"><small>Envío automático en la petición elegida</small><div id="transmit"></div></div><div class="summary"><small>Lectura por JavaScript en el mismo sitio, ruta y HTTPS válidos</small><div id="jsRead"></div></div></div><div id="secExplain" class="notice" aria-live="polite"></div><p><small>Supuestos: cookie no expirada, mismo host de destino, no hay políticas extra de terceros; no se modelan excepciones de localhost. HttpOnly impide leer el valor con document.cookie, pero no evita que scripts inicien peticiones. SameSite reduce ciertos riesgos CSRF, no reemplaza todas las defensas.</small></p></article></div></section>
 <section id="tokens" role="tabpanel" hidden><div class="grid"><article class="panel"><span class="eyebrow">SIMULADOR 03 · COMPARACIÓN</span><h2>Sesión clásica o JWT</h2><p>Una cookie es un mecanismo de transporte/almacenamiento del navegador. JWT es un formato de token: no son alternativas excluyentes. Un JWT puede viajar en una cookie o en Authorization.</p><div class="compare"><button data-token="session" aria-pressed="true">🔑 ID opaco<br><small>Consulta al session store</small></button><button data-token="jwt" aria-pressed="false">◇ JWT firmado<br><small>Validación de firma y claims</small></button></div><div class="field"><label for="tokenState">Estado simulado</label><select id="tokenState"><option value="valid">Válido</option><option value="expired">Expirado</option><option value="changed">Identificador desconocido / token alterado</option><option value="revoked">Sesión revocada / token aún no expirado</option></select></div><button id="tokenTest" class="primary">Enviar petición protegida</button><div id="tokenResult" class="notice" aria-live="polite">Selecciona un estado.</div><pre id="tokenPacket"></pre></article><article class="panel"><span class="eyebrow">EXPLORADOR JWT</span><h2>Tres partes del token</h2><p>Selecciona cada sección para ver su contenido conceptual. Este ejemplo no genera ni verifica firmas reales.</p><div class="jwtparts"><button data-part="header" aria-pressed="true">HEADER</button><button data-part="payload" aria-pressed="false">PAYLOAD</button><button data-part="signature" aria-pressed="false">SIGNATURE</button></div><pre id="jwtPart"></pre><div id="jwtExplain" class="notice"></div><p>Base64url no es cifrado. Un JWT firmado normalmente permite leer su contenido; no guardes contraseñas ni datos sensibles. El servidor debe validar firma, expiración y claims aplicables.</p><p>Las apps móviles también pueden usar cookies con clientes HTTP compatibles; JWT es una opción, no una obligación.</p></article></div></section>
-<section id="quiz" role="tabpanel" hidden><article class="panel"><span class="eyebrow">PRÁCTICA · 18 RETOS / 3 NIVELES</span><div class="row"><div><label for="level">Nivel</label><select id="level"><option>Básico</option><option>Intermedio</option><option>Avanzado</option></select></div><span id="qCount" class="pill"></span></div><h2 id="question"></h2><div id="choices"></div><div class="row"><button id="check" class="primary">Comprobar</button><button id="hint">Pista</button><button id="solution">Mostrar solución</button><button id="retry">Repetir reto</button><button id="prev">← Anterior</button><button id="next">Siguiente →</button></div><div id="feedback" class="notice" aria-live="polite">Elige una respuesta.</div><small>10 puntos por respuesta correcta sin revelar la solución en ese intento. Cada reto puntúa una sola vez.</small></article></section></main>
+<section id="quiz" role="tabpanel" hidden>
+  <div class="practice-layout">
+    <article class="panel practice-main">
+      <span class="eyebrow">PRÁCTICA · 18 RETOS / 3 NIVELES</span>
+      <div class="practice-metrics" aria-live="polite">
+        <div class="stat"><b id="firstCompleted">0/18</b><small>Primera vuelta</small></div>
+        <div class="stat"><b id="reviewCount">0</b><small>Por repasar</small></div>
+        <div class="stat"><b id="reviewErrors">0</b><small>Errores registrados</small></div>
+        <div class="stat"><b id="reviewConsults">0</b><small>Soluciones consultadas</small></div>
+      </div>
+      <div class="practice-controls">
+        <button id="startReview" class="primary" disabled>🔒 Repaso bloqueado</button>
+        <button id="returnPractice" hidden>← Volver a práctica general</button>
+        <button id="nextReviewRound" hidden disabled>Iniciar siguiente ronda</button>
+      </div>
+      <div id="reviewLock" class="notice" aria-live="polite">Completa la primera vuelta de los 18 retos (en cualquier orden) para desbloquear el repaso. Un error o la consulta de la solución cuentan como intento de primera vuelta.</div>
+      <div class="row"><div><label for="level">Nivel</label><select id="level"><option>Básico</option><option>Intermedio</option><option>Avanzado</option></select></div><span id="qCount" class="pill"></span></div>
+      <div id="modeCaption" class="review-mode-label">PRIMERA VUELTA</div>
+      <h2 id="question"></h2>
+      <div id="choices"></div>
+      <div class="row">
+        <button id="check" class="primary">Comprobar</button>
+        <button id="hint">Pista</button>
+        <button id="solution">Mostrar solución</button>
+        <button id="retry">Repetir reto</button>
+        <button id="prev">← Anterior</button>
+        <button id="next">Siguiente →</button>
+      </div>
+      <div id="feedback" class="notice" aria-live="polite">Elige una respuesta.</div>
+      <small>10 puntos por respuesta correcta durante la primera vuelta sin consultar la solución en ese intento. Los fallos y las consultas permanecen en repaso hasta acertar limpiamente en ese modo.</small>
+    </article>
+    <aside class="panel exercise-sidebar" aria-label="Navegación de ejercicios">
+      <span class="eyebrow">MAPA DE EJERCICIOS</span>
+      <h3 id="gridTitle">Ir a cualquier reto</h3>
+      <div id="exerciseGrid" class="exercise-grid" aria-label="Ejercicios numerados"></div>
+      <div class="exercise-legend">
+        <span><i class="legend-dot passed"></i>Verde: correcto y sin repaso pendiente</span>
+        <span><i class="legend-dot review-needed"></i>Rojo: error o solución consultada</span>
+        <span><i class="legend-dot"></i>Gris: primera vuelta pendiente</span>
+        <span><i class="legend-dot current"></i>Borde morado: ejercicio actual</span>
+      </div>
+      <div class="review-pending">
+        <strong>Ejercicios para repasar <span id="pendingBadge" class="pill">0</span></strong>
+        <p id="pendingExplanation" style="font-size:.82rem">Puedes consultar la lista antes de desbloquear el modo repaso.</p>
+        <div id="pendingList" aria-live="polite"><small>Todavía no hay ejercicios pendientes de repaso.</small></div>
+      </div>
+    </aside>
+  </div>
+</section></main>
 <footer>Cookie &amp; Session Lab · Simulación educativa independiente. Fuentes: <a href="https://platzi.com/cursos/backend/cookies-y-sesiones/">Platzi, clase 12</a> · <a href="https://developer.mozilla.org/es/docs/Web/HTTP/Guides/Cookies">MDN, cookies HTTP</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie">MDN, Set-Cookie</a> · <a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519, JWT</a>. Sin dependencias externas.</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s)),set=(id,v)=>{$(id).textContent=v},sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const key="cookie-session-lab-progress-v1";let progress={solved:[],requests:0};try{const x=JSON.parse(localStorage.getItem(key));if(x&&Array.isArray(x.solved)&&Number.isFinite(x.requests))progress={solved:[...new Set(x.solved.filter(n=>Number.isInteger(n)&&n>=0&&n<18))],requests:Math.max(0,x.requests)}}catch(e){}
-function save(){try{localStorage.setItem(key,JSON.stringify(progress))}catch(e){set("storageMsg","Guardado local no disponible; progreso durante esta sesión.")}set("points",progress.solved.length*10);set("done",progress.solved.length+"/18");set("requests",progress.requests);$("progress").value=progress.solved.length}
+const EXERCISE_COUNT=18,oldKey="cookie-session-lab-progress-v1",key="cookie-session-lab-progress-v2";
+function blankAttempt(){return {selected:-1,hints:0,attempts:0,graded:false,hadError:false,revealed:false,evaluated:false,lastWrong:-1,feedback:"Elige una respuesta y comprueba.",kind:""}}
+function blankExercise(){return {firstDone:false,errors:0,solutions:0,needsReview:false,first:blankAttempt(),review:blankAttempt()}}
+function blankProgress(){return {solved:[],requests:0,exercises:Array.from({length:EXERCISE_COUNT},blankExercise),mode:"first",qi:0,reviewRound:[],roundNumber:0}}
+let progress=blankProgress();
+try{
+  const x=JSON.parse(localStorage.getItem(key));
+  if(x&&Array.isArray(x.exercises)&&x.exercises.length===EXERCISE_COUNT){
+    progress.solved=Array.isArray(x.solved)?[...new Set(x.solved.filter(n=>Number.isInteger(n)&&n>=0&&n<EXERCISE_COUNT))]:[];
+    progress.requests=Number.isFinite(x.requests)?Math.max(0,x.requests):0;
+    progress.exercises=x.exercises.map(e=>{
+      const base=blankExercise();if(!e||typeof e!=="object")return base;
+      const clean=a=>{const v={...blankAttempt(),...(a&&typeof a==="object"?a:{})};v.selected=Number.isInteger(v.selected)&&v.selected>=-1&&v.selected<=2?v.selected:-1;v.hints=Math.max(0,Number(v.hints)||0);v.attempts=Math.max(0,Number(v.attempts)||0);v.feedback=String(v.feedback).slice(0,600);v.kind=["","good","bad"].includes(v.kind)?v.kind:"";return v};
+      return {firstDone:!!e.firstDone,errors:Math.max(0,Number(e.errors)||0),solutions:Math.max(0,Number(e.solutions)||0),needsReview:!!e.needsReview,first:clean(e.first),review:clean(e.review)};
+    });
+    progress.mode=x.mode==="review"?"review":"first";
+    progress.qi=Number.isInteger(x.qi)&&x.qi>=0&&x.qi<EXERCISE_COUNT?x.qi:0;
+    progress.reviewRound=Array.isArray(x.reviewRound)?[...new Set(x.reviewRound.filter(n=>Number.isInteger(n)&&n>=0&&n<EXERCISE_COUNT))]:[];
+    progress.roundNumber=Math.max(0,Number(x.roundNumber)||0);
+    if(progress.mode==="review"&&(!progress.reviewRound.includes(progress.qi)||!progress.exercises.every(e=>e.firstDone)))progress.mode="first";
+  }else{
+    const previous=JSON.parse(localStorage.getItem(oldKey));
+    if(previous&&Array.isArray(previous.solved)){
+      progress.solved=[...new Set(previous.solved.filter(n=>Number.isInteger(n)&&n>=0&&n<EXERCISE_COUNT))];
+      progress.requests=Number.isFinite(previous.requests)?Math.max(0,previous.requests):0;
+      progress.solved.forEach(i=>{const e=progress.exercises[i];e.firstDone=true;e.first.graded=true;e.first.evaluated=true;e.first.feedback="Completado en la versión anterior. Puedes repetirlo si deseas." ;e.first.kind="good"});
+    }
+  }
+}catch(e){}
+function pendingIds(){return progress.exercises.map((e,i)=>e.needsReview?i:-1).filter(i=>i>=0)}
+function firstDoneCount(){return progress.exercises.filter(e=>e.firstDone).length}
+function firstRoundComplete(){return firstDoneCount()===EXERCISE_COUNT}
+function exerciseStatus(i){const e=progress.exercises[i];return e.needsReview?"review-needed":e.firstDone?"passed":"pending"}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(progress))}
+  catch(e){set("storageMsg","Guardado local no disponible; progreso durante esta sesión.")}
+  set("points",progress.solved.length*10);
+  set("done",firstDoneCount()+"/"+EXERCISE_COUNT);
+  set("requests",progress.requests);
+  $("progress").value=firstDoneCount();
+  renderPracticeProgress();
+}
 function show(id){all("[role=tabpanel]").forEach(p=>p.hidden=p.id!==id);all("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===id)));if(id!=="concepts")pauseStory()}
 all("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));all("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);document.querySelector("nav").scrollIntoView({block:"start"})});
 function notice(id,msg,kind=""){set(id,msg);$(id).className="notice"+(kind?" "+kind:"")}
@@ -86,9 +202,153 @@ const qs=[
 ["¿Cómo cerrar correctamente una sesión clásica autenticada?",["Solo esconder el botón","Invalidar la sesión en servidor y retirar la cookie","Cambiar el color de la página"],1,["Actúa en ambos lados.","El ID anterior no debería seguir siendo válido."],"El logout debe invalidar la sesión y retirar la cookie correspondiente."],
 ["¿Cuál es una afirmación correcta sobre JWT y cookies?",["JWT solo funciona en móviles","Las cookies solo funcionan en escritorios","Un JWT puede transportarse en una cookie o en Authorization"],2,["Formato y transporte son distintos.","No son alternativas excluyentes."],"JWT es un formato; el mecanismo de transporte es una decisión separada."]
 ];
-let qi=0,selected=-1,hints=0,graded=false;
-function quiz(){const q=qs[qi];selected=-1;hints=0;graded=false;set("question",q[0]);set("qCount","Reto "+(qi%6+1)+"/6 · "+(progress.solved.includes(qi)?"Resuelto":"Pendiente"));$("choices").replaceChildren();q[1].forEach((a,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=a;b.setAttribute("aria-pressed","false");b.onclick=()=>{if(graded)return;selected=i;all(".choice").forEach((c,j)=>{c.setAttribute("aria-pressed",String(i===j));c.classList.remove("wrong")});$("check").disabled=false};$("choices").append(b)});$("check").disabled=true;$("prev").disabled=qi%6===0;$("next").disabled=qi%6===5;notice("feedback","Elige una respuesta y comprueba.")}
-$("check").onclick=()=>{if(graded||selected<0)return;const q=qs[qi];if(selected===q[2]){graded=true;all(".choice")[selected].classList.add("correct");$("check").disabled=true;if(!progress.solved.includes(qi)){progress.solved.push(qi);save()}set("qCount","Reto "+(qi%6+1)+"/6 · Resuelto");notice("feedback","Correcto. "+q[4],"good")}else{all(".choice")[selected].classList.add("wrong");notice("feedback","Aún no. Prueba otra opción o pide una pista.","bad")}};$("hint").onclick=()=>{const q=qs[qi];notice("feedback","Pista "+(Math.min(hints,1)+1)+": "+q[3][Math.min(hints++,1)])};$("solution").onclick=()=>{const q=qs[qi];graded=true;all(".choice")[q[2]].classList.add("correct");$("check").disabled=true;notice("feedback","Solución: "+q[1][q[2]]+". "+q[4],"good")};$("retry").onclick=quiz;$("prev").onclick=()=>{if(qi%6>0){qi--;quiz()}};$("next").onclick=()=>{if(qi%6<5){qi++;quiz()}};$("level").onchange=()=>{qi=$("level").selectedIndex*6;quiz()};
-function resetAll(){if(!confirm("¿Reiniciar todo el progreso y los simuladores?"))return;progress={solved:[],requests:0};save();$("storySelect").value="anonymous";storyReset();compare("cookie");$("miniReset").click();resetSession();resetSecurity();$("tokenState").value="valid";chooseToken("session");part("header");$("level").selectedIndex=0;qi=0;quiz();show("concepts")}
+
+let qi=progress.qi;
+function currentAttempt(){return progress.exercises[qi][progress.mode==="review"?"review":"first"]}
+function reviewRoundFinished(){return progress.reviewRound.length>0&&progress.reviewRound.every(i=>progress.exercises[i].review.evaluated)}
+function renderPracticeProgress(){
+  const pending=pendingIds(),complete=firstRoundComplete(),inReview=progress.mode==="review";
+  set("firstCompleted",firstDoneCount()+"/"+EXERCISE_COUNT);
+  set("reviewCount",pending.length);
+  set("reviewErrors",progress.exercises.reduce((n,e)=>n+e.errors,0));
+  set("reviewConsults",progress.exercises.reduce((n,e)=>n+e.solutions,0));
+  set("pendingBadge",String(pending.length));
+  set("gridTitle",inReview?"Ronda "+progress.roundNumber+" · ejercicios de repaso":"Ir a cualquier reto");
+  set("modeCaption",inReview?"MODO REPASO · RONDA "+progress.roundNumber:"PRIMERA VUELTA");
+  $("level").disabled=inReview;
+  const list=$("pendingList");list.replaceChildren();
+  if(pending.length){
+    const ul=document.createElement("ul");
+    pending.forEach(i=>{
+      const e=progress.exercises[i],li=document.createElement("li"),name=document.createElement("strong");
+      name.textContent="Reto "+(i+1)+" · "+["Básico","Intermedio","Avanzado"][Math.floor(i/6)];
+      li.append(name,document.createTextNode(" — "+e.errors+" error(es), "+e.solutions+" solución(es) consultada(s)"));
+      ul.append(li);
+    });
+    list.append(ul);
+  }else{
+    const small=document.createElement("small");small.textContent=complete?"¡Sin ejercicios pendientes de repaso!":"Todavía no hay ejercicios pendientes de repaso.";list.append(small);
+  }
+  set("pendingExplanation",!complete?"Lista visible: el modo repaso se desbloqueará solo después de intentar los 18 retos.":pending.length?"Para quitar un reto rojo debes acertar en repaso sin errores ni consultar la solución en ese intento.":"Todos los retos están al día.");
+  const start=$("startReview"),finish=reviewRoundFinished();
+  start.hidden=inReview;
+  start.disabled=!complete||pending.length===0;
+  start.textContent=!complete?"🔒 Repaso bloqueado ("+(EXERCISE_COUNT-firstDoneCount())+" pendientes)":pending.length===0?"✓ Sin repaso pendiente":progress.reviewRound.length&&!finish?"Continuar ronda de repaso":"Iniciar repaso ("+pending.length+")";
+  $("returnPractice").hidden=!inReview;
+  const nextRound=$("nextReviewRound");nextRound.hidden=!inReview||!finish||pending.length===0;
+  nextRound.disabled=!finish||pending.length===0;
+  const lock=$("reviewLock");
+  lock.className="notice"+(complete?" good":"");
+  set("reviewLock",!complete?"Primera vuelta: "+firstDoneCount()+" de "+EXERCISE_COUNT+" intentados. Puedes saltar libremente; llegar al reto 18 no desbloquea el repaso.":inReview?(pending.length===0?"¡Ronda completada! Todos los retos de repaso están corregidos. Vuelve a práctica general.":finish?"Ronda terminada: "+pending.length+" reto(s) siguen pendientes. Inicia otra ronda para volver a intentarlos.":"Solo puedes navegar entre los retos de esta ronda. Los fallos requieren una ronda posterior."):(pending.length?"Primera vuelta completa. Ya puedes practicar únicamente los ejercicios marcados en rojo.":"¡Primera vuelta completa y sin errores pendientes!"));
+  const grid=$("exerciseGrid");grid.replaceChildren();
+  for(let i=0;i<EXERCISE_COUNT;i++){
+    const b=document.createElement("button"),e=progress.exercises[i],allowed=!inReview||progress.reviewRound.includes(i),status=exerciseStatus(i);
+    b.type="button";b.textContent=String(i+1);b.className="exercise-number "+status+(i===qi?" current":"");
+    b.disabled=!allowed;b.setAttribute("aria-current",i===qi?"step":"false");
+    b.setAttribute("aria-label","Reto "+(i+1)+": "+(status==="review-needed"?"repaso pendiente":status==="passed"?"correcto":"pendiente")+(i===qi?", actual":""));
+    b.title="Reto "+(i+1)+" · "+(e.errors+" errores, "+e.solutions+" consultas");
+    b.onclick=()=>navigateTo(i);grid.append(b);
+  }
+}
+function quiz(){
+  const q=qs[qi],e=progress.exercises[qi],a=currentAttempt(),inReview=progress.mode==="review";
+  progress.qi=qi;
+  $("level").selectedIndex=Math.floor(qi/6);
+  set("question",q[0]);
+  set("qCount","Reto "+(qi+1)+"/"+EXERCISE_COUNT+" · "+(inReview?"Repaso":e.firstDone?"Intentado":"Pendiente"));
+  const options=$("choices");options.replaceChildren();
+  q[1].forEach((text,i)=>{
+    const b=document.createElement("button");b.type="button";b.className="choice"+(a.lastWrong===i?" wrong":"")+(a.graded&&q[2]===i?" correct":"");
+    b.textContent=text;b.setAttribute("aria-pressed",String(a.selected===i));b.disabled=a.graded;
+    b.onclick=()=>{if(a.graded)return;a.selected=i;a.feedback="Respuesta seleccionada. Pulsa Comprobar.";a.kind="";save();quiz()};
+    options.append(b);
+  });
+  $("check").disabled=a.graded||a.selected<0;
+  $("hint").disabled=a.graded;
+  $("solution").disabled=inReview&&a.graded&&!e.needsReview;
+  $("retry").disabled=inReview;
+  $("retry").textContent=inReview?"Repite en siguiente ronda":"Repetir reto";
+  const order=inReview?progress.reviewRound:Array.from({length:EXERCISE_COUNT},(_,i)=>i);
+  const pos=order.indexOf(qi);$("prev").disabled=pos<=0;$("next").disabled=pos===-1||pos===order.length-1;
+  $("prev").textContent="← Anterior";$("next").textContent="Siguiente →";
+  notice("feedback",a.feedback,a.kind);
+  renderPracticeProgress();
+}
+function navigateTo(index){
+  if(index<0||index>=EXERCISE_COUNT)return;
+  if(progress.mode==="review"&&!progress.reviewRound.includes(index))return;
+  qi=index;progress.qi=index;save();quiz();
+}
+function startReview(){
+  if(!firstRoundComplete())return;
+  const pending=pendingIds();if(!pending.length)return;
+  if(!progress.reviewRound.length||reviewRoundFinished()){
+    progress.reviewRound=pending;
+    progress.roundNumber+=1;
+    pending.forEach(i=>{progress.exercises[i].review=blankAttempt()});
+  }
+  progress.mode="review";
+  qi=progress.reviewRound.find(i=>progress.exercises[i].needsReview)||progress.reviewRound[0];
+  progress.qi=qi;save();quiz();
+}
+function nextReviewRound(){
+  if(progress.mode!=="review"||!reviewRoundFinished()||!pendingIds().length)return;
+  progress.reviewRound=[];startReview();
+}
+$("check").onclick=()=>{
+  const a=currentAttempt(),e=progress.exercises[qi],q=qs[qi];
+  if(a.graded||a.selected<0)return;
+  a.attempts++;a.evaluated=true;
+  if(progress.mode==="first")e.firstDone=true;
+  if(a.selected===q[2]){
+    a.graded=true;
+    a.feedback="Correcto. "+q[4];a.kind="good";a.lastWrong=-1;
+    if(progress.mode==="first"){
+      if(!a.revealed&&!progress.solved.includes(qi))progress.solved.push(qi);
+    }else if(!a.hadError&&!a.revealed){
+      e.needsReview=false;
+      a.feedback="¡Repaso superado! Respuesta correcta sin fallos ni consultar la solución. "+q[4];
+    }else a.feedback="Correcto, pero hubo un fallo o una consulta de solución en esta ronda. Sigue pendiente para una ronda posterior. "+q[4];
+  }else{
+    e.errors++;e.needsReview=true;a.hadError=true;a.lastWrong=a.selected;
+    a.feedback="Aún no. Queda registrado para repaso. Prueba otra opción o pide una pista.";a.kind="bad";
+  }
+  save();quiz();
+};
+$("hint").onclick=()=>{
+  const a=currentAttempt();if(a.graded)return;
+  const n=Math.min(a.hints,1);a.hints++;
+  a.feedback="Pista "+(n+1)+": "+qs[qi][3][n];a.kind="";
+  save();quiz();
+};
+$("solution").onclick=()=>{
+  const a=currentAttempt(),e=progress.exercises[qi],q=qs[qi];
+  // Consultarla siempre crea o mantiene una deuda de repaso, incluso después de acertar en la primera vuelta.
+  if(progress.mode==="review"&&a.graded&&!e.needsReview)return;
+  e.solutions++;e.needsReview=true;a.revealed=true;a.graded=true;a.evaluated=true;
+  if(progress.mode==="first")e.firstDone=true;
+  a.feedback="Solución consultada (guardada para repaso): "+q[1][q[2]]+". "+q[4];
+  a.kind="bad";save();quiz();
+};
+$("retry").onclick=()=>{
+  if(progress.mode!=="first")return;
+  progress.exercises[qi].first=blankAttempt();save();quiz();
+};
+$("prev").onclick=()=>{
+  const order=progress.mode==="review"?progress.reviewRound:Array.from({length:EXERCISE_COUNT},(_,i)=>i);
+  const pos=order.indexOf(qi);if(pos>0)navigateTo(order[pos-1]);
+};
+$("next").onclick=()=>{
+  const order=progress.mode==="review"?progress.reviewRound:Array.from({length:EXERCISE_COUNT},(_,i)=>i);
+  const pos=order.indexOf(qi);if(pos>=0&&pos<order.length-1)navigateTo(order[pos+1]);
+};
+$("level").onchange=()=>{
+  if(progress.mode!=="first")return;
+  navigateTo($("level").selectedIndex*6);
+};
+$("startReview").onclick=startReview;
+$("returnPractice").onclick=()=>{progress.mode="first";qi=progress.qi;save();quiz()};
+$("nextReviewRound").onclick=nextReviewRound;
+function resetAll(){if(!confirm("¿Reiniciar todo el progreso, los contadores de repaso y los simuladores?"))return;progress=blankProgress();qi=0;try{localStorage.removeItem(oldKey)}catch(e){}save();$("storySelect").value="anonymous";storyReset();compare("cookie");$("miniReset").click();resetSession();resetSecurity();$("tokenState").value="valid";chooseToken("session");part("header");quiz();show("concepts")}
 $("resetAll").onclick=resetAll;storyReset();compare("cookie");renderMini();resetSession();resetSecurity();chooseToken("session");part("header");quiz();save();
 </script></body></html>
