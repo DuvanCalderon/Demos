@@ -197,7 +197,21 @@ function build(p){const data=datasets[p],el=id=>$(p+id),num=p==='ex',e=createStu
  el('Reveal').onclick=()=>{const a=e.attempt();if(a.visible){a.visible=false;e.save()}else e.consult();paint();refresh()};
  el('Retry').onclick=()=>{e.retry();show()};
  el('Prev').onclick=()=>studyNext(e,-1,show);el('Next').onclick=()=>studyNext(e,1,show);
- el('Answer').onkeydown=ev=>{if(ev.ctrlKey&&ev.key==='Enter'){ev.preventDefault();el('Check').click()}};
+ let allowTabExit=false;
+ el('Answer').onkeydown=ev=>{
+  const t=el('Answer');
+  if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter'){ev.preventDefault();el('Check').click();return}
+  if(num)return;
+  if(ev.key==='Escape'){allowTabExit=true;return}
+  if(ev.key!=='Tab')return;
+  if(allowTabExit||ev.shiftKey||ev.ctrlKey||ev.altKey||ev.metaKey){allowTabExit=false;return}
+  ev.preventDefault();
+  const start=t.selectionStart,end=t.selectionEnd;
+  t.setRangeText('    ',start,end,'end');
+  t.oninput();
+ };
+ el('Answer').onblur=()=>{allowTabExit=false};
+ if(!num){el('Answer').style.tabSize='4';el('Answer').setAttribute('aria-describedby','pyKeyboardHelp')}
  show();return e;
 }
 const engines={ex:build('ex'),py:build('py')};
