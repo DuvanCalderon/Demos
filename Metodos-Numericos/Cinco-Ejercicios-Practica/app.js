@@ -84,7 +84,7 @@ function pyTokenize(code){
    if((m=/^[fF]?(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/.exec(rest))){let v=m[0],p=/^[fF]/.test(v)?1:0;tokens.push((p?'f:':'str:')+v.slice(p+1,-1));i+=v.length;continue}
    if((m=/^(?:\d[\d_]*(?:\.[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d[\d_]*)?/.exec(rest))){const v=m[0].replace(/_/g,'');if(!Number.isFinite(Number(v))||/^0\d+$/.test(v)&&Number(v)!==0||/__|_$/.test(m[0])||/_[.eE]|[.eE]_/.test(m[0]))return null;tokens.push('n:'+String(Number(v)));i+=m[0].length;continue}
    if((m=/^[A-Za-z_]\w*/.exec(rest))){tokens.push('id:'+m[0]);i+=m[0].length;continue}
-   if((m=/^(?:\*\*|\/\/|==|!=|<=|>=|:=|[+\-*/%^=.,:()[\]{};<>])/.exec(rest))){tokens.push(m[0]);i+=m[0].length;continue}
+   if((m=/^(?:\*\*|\/\/|==|!=|<=|>=|:=|[+\-*/%@^=.,:()[\]{};<>])/.exec(rest))){tokens.push(m[0]);i+=m[0].length;continue}
    return null;
   }
   if(tokens.length){if(tokens[tokens.length-1]===';')tokens.pop();out.push([/^[ \t]/.test(raw)?1:0,tokens]);}
