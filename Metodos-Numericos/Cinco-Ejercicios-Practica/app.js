@@ -1,4 +1,4 @@
-function createStudyEngine(key,total,legacy){
+function createStudyEngine(key,total,legacy,stableIds=null){
  const indices=Array.from({length:total},(_,i)=>i),valid=i=>Number.isInteger(i)&&i>=0&&i<total;
  const count=v=>Number.isInteger(v)&&v>=0?v:0;
  const fresh=()=>({answer:'',hints:0,revealed:false,visible:false,checked:false,ok:false,state:'',message:''});
@@ -6,7 +6,9 @@ function createStudyEngine(key,total,legacy){
  const row=()=>({worked:false,correct:false,queued:false,errors:0,consults:0,attempts:0,hints:0,main:fresh(),review:fresh()});
  let st={rows:indices.map(row),mode:'main',mainIndex:0,reviewIndex:-1,round:[],roundNo:0};
  let stored=null;try{stored=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
- if(stored&&Array.isArray(stored.rows)&&stored.rows.length===total){
+ if(stored&&Array.isArray(stored.rows)&&(stableIds?Array.isArray(stored.ids):stored.rows.length===total)){
+  const previous=stored;
+  if(stableIds){const oldIds=stored.ids,remap=i=>stableIds.indexOf(oldIds[i]);stored={...previous,rows:stableIds.map(id=>previous.rows[oldIds.indexOf(id)]),mainIndex:remap(previous.mainIndex),reviewIndex:remap(previous.reviewIndex),round:(Array.isArray(previous.round)?previous.round:[]).map(remap).filter(valid)}}
   st.rows=stored.rows.map(r=>({worked:!!r?.worked,correct:!!r?.correct,queued:!!r?.queued,errors:count(r?.errors),consults:count(r?.consults),attempts:count(r?.attempts),hints:count(r?.hints),main:cleanAttempt(r?.main),review:cleanAttempt(r?.review)}));
   st.mainIndex=valid(stored.mainIndex)?stored.mainIndex:0;st.round=[...new Set((Array.isArray(stored.round)?stored.round:[]).filter(valid))];st.reviewIndex=st.round.includes(stored.reviewIndex)?stored.reviewIndex:st.round[0]??-1;st.roundNo=count(stored.roundNo);st.mode=stored.mode==='review'?'review':'main';
  }else{
@@ -14,7 +16,7 @@ function createStudyEngine(key,total,legacy){
   st.mainIndex=indices.find(i=>!st.rows[i].worked)??0;
  }
  const pending=()=>indices.filter(i=>st.rows[i].queued),unworked=()=>indices.filter(i=>!st.rows[i].worked),unlocked=()=>unworked().length===0;
- const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(stableIds?{...st,ids:stableIds}:st))}catch(e){}};
  const active=()=>st.mode==='review'?st.round:indices;
  const index=()=>st.mode==='review'?st.reviewIndex:st.mainIndex;
  const attempt=(i=index())=>st.rows[i][st.mode];
@@ -229,6 +231,50 @@ for(let i=0;i<concepts.length;i++){const o=document.createElement('option');o.va
 function conceptRender(){const c=concepts[Number($('conceptSelect').value)||0],v=Number($('conceptRange').value);$('conceptTitle').textContent=c[0];$('conceptExplain').textContent=c[1];$('conceptLabel').textContent=c[2]+' · '+v;$('conceptOutput').textContent=c[7](v).join('\n')}
 function conceptChange(){const c=concepts[Number($('conceptSelect').value)||0];Object.assign($('conceptRange'),{min:c[3],max:c[4],step:c[5],value:c[6]});conceptRender()}
 $('conceptSelect').onchange=conceptChange;$('conceptRange').oninput=conceptRender;conceptChange();
+
+// Add new conceptual exercises here, keeping each id unique and stable.
+// Schema: {id,topic,title,question,context?,options?:string[],correct?:number,
+//          accepted?:string[],hint,explanation}. Without options, accepted holds
+//          short-answer variants; this is not a free-form semantic grader.
+const CONCEPTUAL_QUESTIONS=[];
+function cxNormalize(v){return String(v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').replace(/[.!?]+$/,'')}
+function initConceptual(data){
+ const empty=$('cxEmpty'),work=$('cxWorkspace');if(!empty||!work)return null;
+ empty.hidden=data.length>0;work.hidden=!data.length;if(!data.length)return null;
+ const keys=data.map(q=>q.id);
+ if(keys.some(k=>typeof k!=='string'||!k)||new Set(keys).size!==keys.length)throw Error('Los ejercicios conceptuales requieren identificadores únicos.');
+ const e=createStudyEngine('cinco-conceptual-study-v1',data.length,{done:[],review:{}},keys),el=id=>$('cx'+id);
+ el('Progress').max=data.length;
+ const refresh=()=>{sidebar();studyNavButtons(e,el('Prev'),el('Next'))};
+ const paint=()=>{
+  const q=data[e.index()],a=e.attempt(),options=Array.isArray(q.options);
+  el('Feedback').dataset.state=a.state;el('Feedback').textContent=a.message;
+  el('Solution').hidden=!a.visible;el('Reveal').textContent=a.visible?'Ocultar solución':'Ver solución';
+  el('SolutionText').textContent=(options?q.options[q.correct]:(q.accepted||[])[0]||'')+'\n'+q.explanation;
+  el('SolutionText').style.whiteSpace='pre-wrap';
+  if(options)Array.from(el('Options').children).forEach((b,i)=>{b.setAttribute('aria-pressed',String(a.answer===String(i)));b.dataset.status=a.visible&&i===q.correct?'correct':a.answer===String(i)&&(a.state==='correct'||a.state==='wrong')?a.state:''});
+ };
+ const message=(state,msg)=>{const a=e.attempt();a.state=state;a.message=msg;e.save();paint();refresh()};
+ const show=()=>{
+  const i=e.index(),q=data[i],a=e.attempt(),options=Array.isArray(q.options);
+  el('Topic').textContent=q.topic;el('Title').textContent='Reto '+(i+1)+' · '+q.title;el('Question').textContent=q.question;el('Context').textContent=q.context||'';el('Context').hidden=!q.context;
+  el('Options').replaceChildren();el('Options').hidden=!options;el('Written').hidden=options;
+  if(options)q.options.forEach((v,j)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>{a.answer=String(j);a.ok=false;message('','')};el('Options').append(b)});
+  else el('Answer').value=a.answer;
+  paint();refresh();
+ };
+ const sidebar=studySidebar('cx',e,i=>data[i].topic+' · '+data[i].title,show);
+ el('Answer').oninput=()=>{const a=e.attempt();a.answer=el('Answer').value;a.ok=false;message('','')};
+ el('Answer').onkeydown=ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter'){ev.preventDefault();el('Check').click()}};
+ el('Check').onclick=()=>{const a=e.attempt(),q=data[e.index()];if(!a.answer.trim()){message('hint','Escribe o selecciona una respuesta antes de comprobar.');return}const ok=Array.isArray(q.options)?a.answer===String(q.correct):(q.accepted||[]).some(v=>cxNormalize(v)===cxNormalize(a.answer));const r=e.check(ok);message(ok?'correct':'wrong',ok?'✓ Correcto. '+q.explanation+(r.queued?' Se conserva para repaso.':''):'✗ La respuesta no coincide. Ejercicio añadido al repaso.');playFeedback(ok?'correct':'wrong')};
+ el('Hint').onclick=()=>{e.hint();message('hint',data[e.index()].hint)};
+ el('Reveal').onclick=()=>{const a=e.attempt();if(a.visible){a.visible=false;e.save()}else e.consult();paint();refresh()};
+ el('Retry').onclick=()=>{e.retry();show()};
+ el('Prev').onclick=()=>studyNext(e,-1,show);el('Next').onclick=()=>studyNext(e,1,show);
+ show();return e;
+}
+const conceptualEngine=initConceptual(CONCEPTUAL_QUESTIONS);
+
 function tab(name){for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===name;b.setAttribute('aria-pressed',String(active));$(b.dataset.tab).hidden=!active}save('cinco-tab',name)}
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
-tab(['ex','py','concepts','guide'].includes(read('cinco-tab','ex'))?read('cinco-tab','ex'):'ex');
+tab(['ex','py','concepts','conceptual','guide'].includes(read('cinco-tab','ex'))?read('cinco-tab','ex'):'ex');
