@@ -236,7 +236,9 @@ $('conceptSelect').onchange=conceptChange;$('conceptRange').oninput=conceptRende
 // Schema: {id,topic,title,question,context?,options?:string[],correct?:number,
 //          accepted?:string[],hint,explanation}. Without options, accepted holds
 //          short-answer variants; this is not a free-form semantic grader.
-const CONCEPTUAL_QUESTIONS=[];
+const CONCEPTUAL_QUESTIONS=[{"id":"biseccion-punto-fijo-emparejar-1","topic":"Bisección y punto fijo","title":"Empareja los conceptos","question":"Relaciona cada concepto de la izquierda con su expresión o descripción correcta. Utiliza cada opción una sola vez. El ejercicio vale como un único reto: debes acertar las 8 parejas para aprobarlo.","context":"Considera una función continua f para bisección y una función de iteración g para punto fijo. Las condiciones de convergencia indicadas son suficientes, no necesarias.","matches":[{"term":"1. Ecuación objetivo de bisección","answer":"f(r) = 0"},{"term":"2. Ecuación objetivo de punto fijo","answer":"g(r) = r"},{"term":"3. Condición inicial suficiente de bisección","answer":"f continua en [a,b] y f(a)·f(b) < 0"},{"term":"4. Condición suficiente de convergencia local de punto fijo","answer":"|g′(r)| < 1, con g′ continua cerca de r"},{"term":"5. Paso de bisección","answer":"c = (a+b)/2; conservar el subintervalo con cambio de signo"},{"term":"6. Iteración directa de punto fijo","answer":"xₖ₊₁ = g(xₖ)"},{"term":"7. Rutina de SciPy para bisección","answer":"bisect(f, a, b, xtol=...)"},{"term":"8. Rutina de SciPy para punto fijo","answer":"fixed_point(g, x0, xtol=...)"}],"order":[5,2,7,0,4,1,6,3],"hint":"Bisección trabaja con un intervalo y busca un cero; punto fijo parte de una aproximación y busca una entrada que permanezca igual al aplicar g. Distingue las fórmulas de los comandos de SciPy.","explanation":"Bisección conserva un intervalo que encierra un cero y lo divide sucesivamente. La iteración directa de punto fijo aplica g repetidamente hasta aproximar g(r)=r. La condición sobre |g′(r)| es local y exige iniciar suficientemente cerca del punto fijo; scipy.optimize.fixed_point usa aceleración por defecto."}];
+function cxMatchValues(a,q){let v=[];try{v=JSON.parse(a.answer||'[]')}catch(e){}return q.matches.map((_,i)=>Array.isArray(v)&&Number.isInteger(v[i])&&v[i]>=0&&v[i]<q.matches.length?v[i]:null)}
+function cxGradeMatch(a,q){const v=cxMatchValues(a,q);return {complete:v.every(x=>x!==null)&&new Set(v).size===v.length,correct:v.every((x,i)=>x===i),count:v.filter((x,i)=>x===i).length}}
 function cxNormalize(v){return String(v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').replace(/[.!?]+$/,'')}
 function initConceptual(data){
  const empty=$('cxEmpty'),work=$('cxWorkspace');if(!empty||!work)return null;
@@ -250,7 +252,8 @@ function initConceptual(data){
   const q=data[e.index()],a=e.attempt(),options=Array.isArray(q.options);
   el('Feedback').dataset.state=a.state;el('Feedback').textContent=a.message;
   el('Solution').hidden=!a.visible;el('Reveal').textContent=a.visible?'Ocultar solución':'Ver solución';
-  el('SolutionText').textContent=(options?q.options[q.correct]:(q.accepted||[])[0]||'')+'\n'+q.explanation;
+  el('SolutionText').textContent=(q.matches?q.matches.map(m=>m.term+' → '+m.answer).join('\n'):options?q.options[q.correct]:(q.accepted||[])[0]||'')+'\n\n'+q.explanation;
+  if(q.matches){const v=cxMatchValues(a,q);Array.from(el('Options').children).forEach((row,i)=>{const select=row.children[1];select.value=v[i]===null?'':String(v[i]);for(const opt of select.children){opt.disabled=opt.value!==''&&Number(opt.value)!==v[i]&&v.includes(Number(opt.value))}row.dataset.status=(a.state==='correct'||a.state==='wrong')&&v[i]!==null?(v[i]===i?'correct':'wrong'):'';select.setAttribute('aria-invalid',String(row.dataset.status==='wrong'))})}
   el('SolutionText').style.whiteSpace='pre-wrap';
   if(options)Array.from(el('Options').children).forEach((b,i)=>{b.setAttribute('aria-pressed',String(a.answer===String(i)));b.dataset.status=a.visible&&i===q.correct?'correct':a.answer===String(i)&&(a.state==='correct'||a.state==='wrong')?a.state:''});
  };
@@ -258,15 +261,16 @@ function initConceptual(data){
  const show=()=>{
   const i=e.index(),q=data[i],a=e.attempt(),options=Array.isArray(q.options);
   el('Topic').textContent=q.topic;el('Title').textContent='Reto '+(i+1)+' · '+q.title;el('Question').textContent=q.question;el('Context').textContent=q.context||'';el('Context').hidden=!q.context;
-  el('Options').replaceChildren();el('Options').hidden=!options;el('Written').hidden=options;
-  if(options)q.options.forEach((v,j)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>{a.answer=String(j);a.ok=false;message('','')};el('Options').append(b)});
+  el('Options').replaceChildren();el('Options').hidden=!options&&!q.matches;el('Written').hidden=options||!!q.matches;
+  if(q.matches){const v=cxMatchValues(a,q);q.matches.forEach((m,j)=>{const row=document.createElement('div'),label=document.createElement('label'),select=document.createElement('select');row.className='cx-match-row';label.textContent=m.term;label.setAttribute('for','cx-match-'+j);select.id='cx-match-'+j;const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecciona una pareja';select.append(placeholder);for(const k of q.order){const opt=document.createElement('option');opt.value=String(k);opt.textContent=q.matches[k].answer;select.append(opt)}select.value=v[j]===null?'':String(v[j]);select.onchange=()=>{const next=cxMatchValues(a,q);next[j]=select.value===''?null:Number(select.value);a.answer=JSON.stringify(next);a.ok=false;message('','')};row.append(label,select);el('Options').append(row)})}
+  else if(options)q.options.forEach((v,j)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>{a.answer=String(j);a.ok=false;message('','')};el('Options').append(b)});
   else el('Answer').value=a.answer;
   paint();refresh();
  };
  const sidebar=studySidebar('cx',e,i=>data[i].topic+' · '+data[i].title,show);
  el('Answer').oninput=()=>{const a=e.attempt();a.answer=el('Answer').value;a.ok=false;message('','')};
  el('Answer').onkeydown=ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter'){ev.preventDefault();el('Check').click()}};
- el('Check').onclick=()=>{const a=e.attempt(),q=data[e.index()];if(!a.answer.trim()){message('hint','Escribe o selecciona una respuesta antes de comprobar.');return}const ok=Array.isArray(q.options)?a.answer===String(q.correct):(q.accepted||[]).some(v=>cxNormalize(v)===cxNormalize(a.answer));const r=e.check(ok);message(ok?'correct':'wrong',ok?'✓ Correcto. '+q.explanation+(r.queued?' Se conserva para repaso.':''):'✗ La respuesta no coincide. Ejercicio añadido al repaso.');playFeedback(ok?'correct':'wrong')};
+ el('Check').onclick=()=>{const a=e.attempt(),q=data[e.index()];const matching=q.matches?cxGradeMatch(a,q):null;if(matching?!matching.complete:!a.answer.trim()){message('hint',matching?'Completa las ocho parejas sin repetir opciones antes de comprobar.':'Escribe o selecciona una respuesta antes de comprobar.');return}const ok=matching?matching.correct:Array.isArray(q.options)?a.answer===String(q.correct):(q.accepted||[]).some(v=>cxNormalize(v)===cxNormalize(a.answer));const r=e.check(ok);message(ok?'correct':'wrong',ok?'✓ '+(matching?'8/8 parejas correctas. ':'Correcto. ')+q.explanation+(r.queued?' Se conserva para repaso.':''):matching?'✗ '+matching.count+'/8 parejas correctas. El ejercicio completo es incorrecto y queda guardado para repasar.':'✗ La respuesta no coincide. Ejercicio añadido al repaso.');playFeedback(ok?'correct':'wrong')};
  el('Hint').onclick=()=>{e.hint();message('hint',data[e.index()].hint)};
  el('Reveal').onclick=()=>{const a=e.attempt();if(a.visible){a.visible=false;e.save()}else e.consult();paint();refresh()};
  el('Retry').onclick=()=>{e.retry();show()};
