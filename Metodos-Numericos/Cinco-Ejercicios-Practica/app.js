@@ -163,10 +163,103 @@ function pySemanticMatch(actual,reference,allowExpression){
   return allowExpression&&a.length===1&&pyMathEquivalent(v.tokens,w.tokens);
  });
 }
+function pyCanonical(rows){
+ if(!rows||!rows.length)return null;
+ try{
+  const logical=[];let pending=null,stack=[];
+  for(const [ind,tokens] of rows){
+   if(!pending)pending=[ind,[]];
+   for(const t of tokens){
+    if(['(','[','{'].includes(t))stack.push(t);
+    if([')',']','}'].includes(t)&&stack.pop()!==({')':'(',']':'[','}':'{'})[t])throw Error('Delimitador');
+    pending[1].push(t);
+   }
+   if(!stack.length){logical.push(pending);pending=null}
+  }
+  if(pending)throw Error('Delimitador');
+  const signatures={
+   'bisect':['f','a','b','args','xtol','rtol','maxiter','full_output','disp'],
+   'fixed_point':['func','x0','args','xtol','maxiter','method'],
+   'newton':['func','x0','fprime','args','tol','maxiter','fprime2','x1','rtol','full_output','disp'],
+   'fsolve':['func','x0','args','fprime','full_output','col_deriv','xtol','maxfev','band','epsfcn','factor','diag'],
+   'solve':['a','b','lower','overwrite_a','overwrite_b','check_finite','assume_a','transposed'],
+   'np.linalg.norm':['x','ord','axis','keepdims'],'np.linalg.det':['a'],'np.linalg.inv':['a'],'np.linalg.eigvals':['a'],
+   'np.diag':['v','k'],'np.tril':['m','k'],'np.triu':['m','k'],'np.sum':['a','axis','dtype','out','keepdims','initial','where'],
+   'np.all':['a','axis','out','keepdims','where'],'np.poly':['seq_of_zeros'],'np.array':['object','dtype'],
+   'np.max':['a','axis','out','keepdims','initial','where']
+  };
+  const id=t=>typeof t==='string'&&t.startsWith('id:')?t.slice(3):null;
+  const sortNodes=nodes=>nodes.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  const dotted=n=>n[0]==='name'?n[1]:n[0]==='attr'?dotted(n[1])+'.'+n[2]:null;
+  function parse(ts){
+   let i=0;const peek=()=>ts[i],take=()=>ts[i++],need=t=>{if(take()!==t)throw Error('Sintaxis')};
+   function atom(){
+    const t=take();let n;
+    if(t==='('||t==='['){
+     const end=t==='('?')':']',items=[];let comma=false;
+     if(peek()!==end){items.push(expr(0));while(peek()===','){comma=true;take();if(peek()===end)break;items.push(expr(0))}}
+     need(end);n=t==='('&&items.length===1&&!comma?items[0]:[t==='('? 'tuple':'list',...items];
+    }else if(id(t))n=['name',id(t)];
+    else if(t?.startsWith('n:'))n=['num',t.slice(2)];
+    else if(t?.startsWith('str:'))n=['str',t.slice(4)];
+    else throw Error('Átomo');
+    while(true){
+     if(peek()==='.'){take();const name=id(take());if(!name)throw Error('Atributo');n=['attr',n,name]}
+     else if(peek()==='['){take();const idx=expr(0);need(']');n=['index',n,idx]}
+     else if(peek()==='('){
+      take();let args=[],kw=[],named=false;const seen=new Set();
+      while(peek()!==')'){
+       if(id(peek())&&ts[i+1]==='='){const name=id(take());take();if(seen.has(name))throw Error('Duplicado');seen.add(name);named=true;kw.push([name,expr(0)])}
+       else{if(named)throw Error('Posicional');args.push(expr(0))}
+       if(peek()!==',')break;take();
+      }
+      need(')');let name=dotted(n),sig=Object.hasOwn(signatures,name)?signatures[name]:null;
+      if(sig&&args.length<=sig.length&&kw.every(k=>sig.includes(k[0]))){
+       const map=new Map(args.map((v,j)=>[sig[j],v]));for(const [k,v] of kw){if(map.has(k))throw Error('Duplicado');map.set(k,v)}
+       args=[];kw=[...map.entries()];
+      }
+      kw.sort((a,b)=>a[0].localeCompare(b[0]));
+      if(['abs','np.abs','np.absolute','np.fabs'].includes(name)&&args.length===1&&!kw.length){
+       n=['name','abs'];if(args[0][0]==='-')args[0]=['absdiff',...sortNodes(args[0].slice(1))];
+      }
+      n=['call',n,args,kw];
+     }else break;
+    }
+    return n;
+   }
+   const prec={'==':10,'!=':10,'>':10,'<':10,'>=':10,'<=':10,'+':20,'-':20,'*':30,'/':30,'//':30,'%':30,'@':30,'**':50};
+   function expr(min){
+    let a;if(peek()==='+'||peek()==='-'){const op=take();a=[op==='+'?'pos':'neg',expr(40)]}else a=atom();
+    while(Object.hasOwn(prec,peek())&&prec[peek()]>=min){
+     const op=take(),b=expr(prec[op]+(op==='**'?0:1));
+     a=(op==='+'||op==='*')?[op,...sortNodes([a,b])]:[op,a,b];
+    }
+    return a;
+   }
+   const items=[expr(0)];let comma=false;while(peek()===','){comma=true;take();if(i===ts.length)break;items.push(expr(0))}
+   if(i!==ts.length)throw Error('Tokens sobrantes');return comma?['tuple',...items]:items[0];
+  }
+  const out=[];
+  for(const [ind,t] of logical){
+   if(t[0]==='id:def'){
+    if(ind||t.length!==6||!id(t[1])||t[2]!=='('||!id(t[3])||t[4]!==')'||t[5]!==':')throw Error('Def');
+    out.push(['def',id(t[1]),id(t[3])]);continue;
+   }
+   if(t[0]==='id:return'){if(!ind)throw Error('Return');out.push(['return',parse(t.slice(1))]);continue}
+   let depth=0,eq=-1;
+   for(let j=0;j<t.length;j++){const k=t[j];if(['(','[','{'].includes(k))depth++;if([')',']','}'].includes(k))depth--;if(k==='='&&depth===0){if(eq!==-1)throw Error('Asignación');eq=j}}
+   if(eq<0){out.push([ind,'expr',parse(t)]);continue}
+   out.push([ind,'assign',parse(t.slice(0,eq)),parse(t.slice(eq+1))]);
+  }
+  return JSON.stringify(out);
+ }catch(e){return null}
+}
 function pyValidate(input,q){
  if(typeof input!=='string'||input.length>16000)return false;
  const actual=pyTokenize(input);if(!actual||!actual.length)return false;
- const expected=[q.solution,...q.alts];
+ const expected=[q.solution,...(q.alts||[])];
+ const canonical=pyCanonical(actual);
+ if(canonical!==null&&expected.some(v=>pyCanonical(pyTokenize(v))===canonical))return true;
  if(expected.some(v=>pySame(actual,pyTokenize(v))))return true;
  const allowExpression=['np.exp(-x)','np.arctan(x)','np.cos(5*x) - np.sin(3*x)','np.exp(-x**2)'].includes(q.solution);
  return expected.some(v=>{const ref=pyTokenize(v);return ref&&pySemanticMatch(actual,ref,allowExpression)});
