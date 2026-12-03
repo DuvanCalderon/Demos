@@ -226,7 +226,10 @@ function pyIdeSync(){
  const t=$('pyAnswer'),pre=$('pyCodePreview'),numbers=$('pyLineNumbers');if(!t||!pre||!numbers)return;
  pre.innerHTML=pyIdeHighlight(t.value)+(t.value.endsWith('\n')||!t.value?' ':'');
  numbers.textContent=Array.from({length:t.value.split('\n').length},(_,i)=>i+1).join('\n');
- $('pyEditorShell')?.classList.add('ide-ready');pyIdeSyncScroll();
+ const shell=$('pyEditorShell');if(shell)shell.classList.add('ide-ready');
+ // The editable textarea retains the caret and input; the highlighted layer supplies its visible text.
+ t.style.color='transparent';t.style.webkitTextFillColor='transparent';t.style.backgroundColor='transparent';t.style.caretColor='#f1f5f9';
+ pyIdeSyncScroll();
 }
 function pyIdeShow(i){
  const setup=$('pySetupCode');if(setup)setup.innerHTML=pyIdeHighlight(pyIdeContext(i));
@@ -259,7 +262,7 @@ function build(p){const data=datasets[p],el=id=>$(p+id),num=p==='ex',e=createStu
   t.oninput();
  };
  el('Answer').onblur=()=>{allowTabExit=false};
- if(!num){el('Answer').style.tabSize='4';el('Answer').setAttribute('aria-describedby','pyKeyboardHelp');el('Answer').onscroll=pyIdeSyncScroll}
+ if(!num){el('Answer').style.tabSize='4';el('Answer').setAttribute('aria-describedby','pyKeyboardHelp');el('Answer').onscroll=pyIdeSyncScroll;el('Answer').addEventListener('compositionend',pyIdeSync);el('Answer').addEventListener('focus',pyIdeSync)}
  show();return e;
 }
 const engines={ex:build('ex'),py:build('py')};
@@ -343,6 +346,6 @@ function initConceptual(data){
 }
 const conceptualEngine=initConceptual(CONCEPTUAL_QUESTIONS);
 
-function tab(name){for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===name;b.setAttribute('aria-pressed',String(active));$(b.dataset.tab).hidden=!active}save('cinco-tab',name)}
+function tab(name){for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===name;b.setAttribute('aria-pressed',String(active));$(b.dataset.tab).hidden=!active}save('cinco-tab',name);if(name==='py')pyIdeSync()}
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
 tab(['ex','py','concepts','conceptual','guide'].includes(read('cinco-tab','ex'))?read('cinco-tab','ex'):'ex');
