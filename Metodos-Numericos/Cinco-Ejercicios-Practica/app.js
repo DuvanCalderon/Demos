@@ -187,13 +187,59 @@ function gradeNumber(input,q){const a=values(input),b=q.expected;if(a.length!==b
 const fmt=v=>typeof v==='boolean'?String(v):Math.abs(v)>0&&Math.abs(v)<1e-6?v.toExponential(10):String(Number(v.toPrecision(12)));
 const datasets={ex:EXERCISES,py:PYTHON_TASKS};
 function plain(t){return t.replace(/\*\*/g,'').replace(/\\operatorname\{sen\}/g,'sen').replace(/\\mathbf\{([a-z])\}/g,'$1').replace(/\\qquad/g,'   ').replace(/\\,/g,' ').replace(/\\pi/g,'π').replace(/\\rho/g,'ρ').replace(/\\omega/g,'ω').replace(/\\kappa/g,'κ').replace(/\\infty/g,'∞').replace(/\\det/g,'det').replace(/\\|/g,'').replace(/\$/g,'').replace(/\\begin\{bmatrix\}/g,'\n[').replace(/\\end\{bmatrix\}/g,']').replace(/\\\\/g,'\n ').replace(/&/g,'  ')}
+
+/* Local Python syntax highlighting: tokenise once, escape all user text. */
+function pyIdeHighlight(source){
+ const esc=v=>v.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ const keywords=new Set('import from as def return lambda if elif else for while in is not and or pass break continue try except finally raise with yield assert del global nonlocal class async await'.split(' '));
+ const names=new Set('np numpy scipy plt matplotlib linalg optimize'.split(' '));
+ const builtins=new Set('True False None abs max min sum len range print float int bool list tuple dict'.split(' '));
+ const re=/#[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*|[+\-*/%@=<>!&|^~:]+/g;
+ let result='',last=0,match,defNext=false;
+ while((match=re.exec(source))!==null){const v=match[0];result+=esc(source.slice(last,match.index));let kind='';
+  if(v[0]==='#')kind='comment';else if(v[0]==='"'||v[0]==="'")kind='string';else if(/^(?:\d|\.\d)/.test(v))kind='number';
+  else if(keywords.has(v)){kind='keyword';defNext=v==='def'||v==='class'}
+  else if(defNext){kind='function';defNext=false}
+  else if(names.has(v))kind='module';else if(builtins.has(v))kind='builtin';else if(/^[A-Za-z_]/.test(v)&&/^\s*\(/.test(source.slice(re.lastIndex)))kind='function';
+  else if(/^[+\-*/%@=<>!&|^~:]/.test(v))kind='operator';
+  result+=kind?'<span class="ide-'+kind+'">'+esc(v)+'</span>':esc(v);last=re.lastIndex;
+ }return result+esc(source.slice(last));
+}
+function pyIdeContext(i){
+ const solutions=PYTHON_TASKS.map(q=>q.solution),np='import numpy as np',opt=n=>'from scipy.optimize import '+n,solve='from scipy.linalg import solve';
+ const matrix4=EXERCISES.find(q=>q.id==='4a').setup.split('\n')[0],matrix5=EXERCISES.find(q=>q.id==='5a').setup;
+ const f1=solutions[0],g1='g = lambda x: 2*np.sin(x)',f2='f = lambda x: np.sin(x)**2',parts=solutions[11],tj=solutions[13];
+ const snippets=[
+ [np],[np,opt('bisect'),f1],[np,opt('bisect'),f1,solutions[1]],[np,opt('fixed_point'),g1],
+ [np],[np],[np,opt('newton'),f2,solutions[4]],[np,opt('newton'),f2,solutions[4],solutions[5]],
+ [np,matrix4],[np,matrix4],[np,matrix4],[np,matrix4],[np,matrix4],
+ [np,matrix4,parts],[np,matrix4,parts],[np,matrix4,parts,'w = 1.1'],
+ [np,matrix4,parts,tj],[np,matrix4,parts,tj],[np,solve,matrix5],[np,solve,matrix5,solutions[18]],
+ [np,solve,matrix5],[np],[np,opt('fsolve'),solutions[21]]
+ ];return snippets[i]?.join('\n')||np;
+}
+function pyIdeSyncScroll(){
+ const t=$('pyAnswer'),pre=$('pyCodePreview'),numbers=$('pyLineNumbers');if(!t||!pre||!numbers)return;
+ pre.scrollTop=t.scrollTop;pre.scrollLeft=t.scrollLeft;numbers.scrollTop=t.scrollTop;
+}
+function pyIdeSync(){
+ const t=$('pyAnswer'),pre=$('pyCodePreview'),numbers=$('pyLineNumbers');if(!t||!pre||!numbers)return;
+ pre.innerHTML=pyIdeHighlight(t.value)+'\n';
+ numbers.textContent=Array.from({length:t.value.split('\n').length},(_,i)=>i+1).join('\n');
+ pyIdeSyncScroll();
+}
+function pyIdeShow(i){
+ const setup=$('pySetupCode');if(setup)setup.innerHTML=pyIdeHighlight(pyIdeContext(i));
+ const t=$('pyAnswer');t.scrollTop=0;t.scrollLeft=0;pyIdeSync();
+}
+
 function build(p){const data=datasets[p],el=id=>$(p+id),num=p==='ex',e=createStudyEngine('cinco-'+p+'-study-v1',data.length,{done:[],review:{}});
- const show=()=>{const i=e.index(),q=data[i],a=e.attempt();el('Title').textContent=(num?q.id+') · ':'Reto '+(i+1)+' · ')+q.title;el('Context').textContent=plain(q.context);el('Task').textContent=plain(q.task);el('Setup').hidden=!num;el('SetupCode').textContent=num?q.setup:'';el('AnswerLabel').textContent=num?'Resultado (separa valores con espacio, coma o salto de línea; usa punto decimal)':'Tu código Python';el('Answer').value=a.answer;paint();refresh()};
- const paint=()=>{const i=e.index(),q=data[i],a=e.attempt();el('Feedback').dataset.state=a.state;el('Feedback').textContent=a.message;el('Solution').hidden=!a.visible;el('Reveal').textContent=a.visible?'Ocultar solución':'Ver solución';el('SolutionCode').textContent=(num?q.setup+'\n\n':'')+q.solution;el('Expected').textContent=num?q.expected.map(fmt).join(', '):q.output;el('Output').hidden=!(a.checked&&a.ok);el('OutputValue').textContent=num?q.expected.map(fmt).join(', '):q.output;el('Explain').textContent=q.hint};
+ const show=()=>{const i=e.index(),q=data[i],a=e.attempt();el('Title').textContent=(num?q.id+') · ':'Reto '+(i+1)+' · ')+q.title;el('Context').textContent=plain(q.context);el('Task').textContent=plain(q.task);el('Setup').hidden=!num;el('SetupCode').textContent=num?q.setup:'';el('AnswerLabel').textContent=num?'Resultado (separa valores con espacio, coma o salto de línea; usa punto decimal)':'Tu código Python';el('Answer').value=a.answer;if(!num){el('Setup').hidden=false;pyIdeShow(i)}paint();refresh()};
+ const paint=()=>{const i=e.index(),q=data[i],a=e.attempt();el('Feedback').dataset.state=a.state;el('Feedback').textContent=a.message;el('Solution').hidden=!a.visible;el('Reveal').textContent=a.visible?'Ocultar solución':'Ver solución';el('SolutionCode').textContent=(num?q.setup+'\n\n':'')+q.solution;if(!num&&a.visible)el('SolutionCode').innerHTML=pyIdeHighlight(q.solution);el('Expected').textContent=num?q.expected.map(fmt).join(', '):q.output;el('Output').hidden=!(a.checked&&a.ok);el('OutputValue').textContent=num?q.expected.map(fmt).join(', '):q.output;el('Explain').textContent=q.hint};
  const sidebar=studySidebar(p,e,i=>num?data[i].id+' '+data[i].title:data[i].title,show);
  const refresh=()=>{sidebar();studyNavButtons(e,el('Prev'),el('Next'))};
  function message(state,msg){const a=e.attempt();a.state=state;a.message=msg;e.save();paint();refresh()}
- el('Answer').oninput=()=>{const a=e.attempt();a.answer=el('Answer').value;a.ok=false;a.state='';a.message='';e.save();paint()};
+ el('Answer').oninput=()=>{const a=e.attempt();a.answer=el('Answer').value;a.ok=false;a.state='';a.message='';e.save();paint();if(!num)pyIdeSync()};
  el('Check').onclick=()=>{const a=e.attempt(),q=data[e.index()],v=el('Answer').value;a.answer=v;if(!v.trim()){message('hint','Escribe una respuesta antes de comprobar.');return}const ok=num?gradeNumber(v,q):pyValidate(v,q),r=e.check(ok);message(ok?'correct':'wrong',ok?'✓ Correcto. '+(r.queued?'Queda registrado para repaso.':''):'✗ '+(num?'Revisa tus resultados y su orden.':'El corrector no reconoce esta solución. Puede existir una variante válida no contemplada.')+' Añadido a repaso.');playFeedback(ok?'correct':'wrong')};
  el('Hint').onclick=()=>{e.hint();message('hint',data[e.index()].hint)};
  el('Reveal').onclick=()=>{const a=e.attempt();if(a.visible){a.visible=false;e.save()}else e.consult();paint();refresh()};
@@ -213,7 +259,7 @@ function build(p){const data=datasets[p],el=id=>$(p+id),num=p==='ex',e=createStu
   t.oninput();
  };
  el('Answer').onblur=()=>{allowTabExit=false};
- if(!num){el('Answer').style.tabSize='4';el('Answer').setAttribute('aria-describedby','pyKeyboardHelp')}
+ if(!num){el('Answer').style.tabSize='4';el('Answer').setAttribute('aria-describedby','pyKeyboardHelp');el('Answer').onscroll=pyIdeSyncScroll}
  show();return e;
 }
 const engines={ex:build('ex'),py:build('py')};
