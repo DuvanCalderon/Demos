@@ -1,0 +1,231 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neural Python IDE · Métodos Numéricos</title><style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2a;--line:#273954;--cyan:#65e4fa;--violet:#ba9bff;--muted:#9aafcb;--green:#8ff2ba;--red:#ff9cae}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#142a4a 0%,transparent 55%),radial-gradient(ellipse at 100% 25%,#242044 0%,transparent 50%),var(--bg);color:#e6edf9;font:15px/1.6 system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:24px}a{color:var(--cyan);text-decoration:none}header{border:1px solid #39506e;border-radius:14px;padding:22px;background:linear-gradient(110deg,#152c43,#181d38);box-shadow:0 0 32px #40b8ff15;position:relative}header:after{content:"";position:absolute;right:16px;top:16px;width:68px;height:4px;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}h1{font-size:clamp(27px,5vw,46px);line-height:1.05;letter-spacing:-.045em;margin:12px 0}h2{font-size:clamp(21px,3vw,28px);line-height:1.3}h3{font-size:16px}.label{font:12px/1.4 ui-monospace,monospace;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}.muted,small{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:16px;align-items:start}article,aside{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 10px 36px #0003}aside{position:sticky;top:12px}button{font:inherit;color:#dce9ff;background:#17253b;border:1px solid #344d6b;border-radius:7px;padding:9px 14px;cursor:pointer}button:hover:not(:disabled){border-color:var(--cyan);background:#1b3450}button.primary{background:linear-gradient(110deg,#46c5ed,#8aa8ff);border-color:#9adfff;color:#081523;font-weight:750;box-shadow:0 0 14px #4dcfff28}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--violet);outline-offset:2px}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.grid button{padding:9px 0;background:#253045}.grid [data-status=correct]{background:#164332;color:var(--green);border-color:#438b69}.grid [data-status=wrong]{background:#4a2439;color:var(--red);border-color:#b75475}.grid [aria-current=step]{outline:2px solid var(--violet);outline-offset:2px}progress{width:100%;accent-color:var(--cyan);height:9px}.study-review-entry{border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}.study-review-entry small{display:block}.review button{width:100%;margin:5px 0}.review{border-top:1px solid var(--line);margin-top:18px;padding-top:10px}.list{max-height:220px;overflow:auto}.formula{padding:12px;text-align:center;background:#14243b;border:1px solid #304761;border-radius:8px;font-size:1.25em;overflow:auto}.formula math{white-space:nowrap}.ide{border:1px solid #354c6e;border-radius:10px;overflow:hidden;background:#0b1220;margin:12px 0}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1a2b43;padding:9px 12px;color:#b9d7f9;font:12px ui-monospace,monospace;border-bottom:1px solid #354c6e}.dots{color:var(--cyan);letter-spacing:3px}.editor-body{display:grid;grid-template-columns:42px minmax(0,1fr);height:320px}.layer{position:relative;min-width:0}.layer pre,.layer textarea,#lines{margin:0;border:0;border-radius:0;font:14px/24px ui-monospace,Consolas,"Liberation Mono",monospace;white-space:pre;tab-size:4;font-variant-ligatures:none;overflow-wrap:normal;letter-spacing:normal;box-sizing:border-box}.layer pre,.layer textarea{position:absolute;inset:0;width:100%;height:100%;padding:12px;overflow:scroll;scrollbar-width:thin}.layer pre{pointer-events:none;background:#0b1220;color:#dceaff;scrollbar-color:transparent transparent}.layer textarea{z-index:1;color:#dceaff;background:#0b1220;resize:none;caret-color:#fff;outline:none}.ready textarea{color:transparent!important;-webkit-text-fill-color:transparent!important;background:transparent!important}.layer textarea::selection{background:#658bd450}#lines{padding:12px 8px 36px 0;background:#101c30;text-align:right;color:#6e89a9;overflow:hidden;user-select:none;border-right:1px solid #273954}.ide:focus-within{border-color:var(--cyan);box-shadow:0 0 12px #65e4fa33}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,Consolas,monospace;background:#0b1220;padding:12px;color:#c7e2fb;margin:0}#setup,#reference{white-space:pre;overflow:auto}.ide-keyword{color:#d6a6ff}.ide-function{color:#8abaff}.ide-number{color:#ffd17e}.ide-string{color:#a8e6a3}.ide-comment{color:#849bb7}.ide-operator{color:#8fe2f4}.ide-builtin{color:#ffb9a8}.ide-module{color:#70e0d8}.feedback{padding:12px;border-radius:8px;margin:10px 0}.feedback:empty{display:none}.feedback[data-state=correct]{background:#173a31;color:var(--green)}.feedback[data-state=wrong]{background:#412237;color:var(--red)}.feedback[data-state=hint]{background:#20334d;color:#b7d9ff}.terminal{border-color:#315652}.terminal .bar{background:#13312f;color:var(--green)}.terminal pre{color:#a7efbd;min-height:72px}.finish{border:1px solid #725ba1;padding:10px;border-radius:8px;background:#24233d}.note{font-size:12px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:850px){main{padding:12px}.layout{grid-template-columns:1fr}aside{position:static;grid-row:1}article,aside{padding:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(38px,1fr))}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body><main><header><div class="row between"><a href="../../">← Demos / Métodos numéricos</a><button id="sound">Audio</button></div><div class="label">NUMERICAL METHODS // PYTHON WORKSPACE</div><h1>Neural Python <span style="color:var(--cyan)">IDE</span></h1><p>Entrena código real de parcial. Escribe, comprueba y refuerza tus errores.</p><small>01 · Ejercicios de Python · 7 retos iniciales · progreso local</small></header><div class="layout"><article><div class="label" id="topic"></div><p id="nStatus" class="muted"></p><div id="nFinish" class="finish" hidden><strong id="nFinishTitle"></strong><p id="nFinishText"></p></div><h2 id="title"></h2><div class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>x</mi><mo>−</mo><mn>2</mn><mi mathvariant="normal">sen</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="1em"/><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi mathvariant="normal">sen</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math></div><p id="task"></p><details id="context" open><summary>Código disponible · solo lectura</summary><div class="ide"><div class="bar">contexto.py <span class="dots">● ● ●</span></div><pre id="setup"></pre></div></details><label for="code">Tu código Python</label><div class="ide" id="editor"><div class="bar">solucion.py <span>PYTHON 3 · EDITOR</span></div><div class="editor-body"><pre id="lines" aria-hidden="true">1</pre><div class="layer"><pre id="mirror" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="keys"></textarea></div></div></div><small id="keys">Tab: 4 espacios · Enter: autoindentación · Ctrl + Enter: comprobar · Esc y Tab: salir</small><div class="row"><button class="primary" id="check">▶ Comprobar código</button><button id="hint">Pista</button><button id="reveal">Ver solución</button><button id="retry">Repetir</button></div><div id="feedback" class="feedback" role="status"></div><div class="ide terminal"><div class="bar">TERMINAL / RESULTADO ESPERADO</div><pre id="terminal"></pre></div><p id="explain"></p><pre id="rubric" hidden></pre><div id="solution" hidden><h3>Solución de referencia</h3><div class="ide"><div class="bar">referencia.py</div><pre id="reference"></pre></div><pre id="result"></pre><button id="download">Descargar solución .py</button></div><small id="nAttemptInfo"></small><div class="row between"><button id="prev">← Anterior</button><button id="next">Siguiente →</button></div><p class="note">Corrector local de instrucciones y equivalencias matemáticas; no ejecuta Python real. Resultados de referencia calculados con NumPy y SciPy. Las variantes no contempladas se deben comprobar en Python. La rúbrica del reto integrador es orientativa.</p></article><aside><div class="label">MISSION CONTROL</div><h3>Ejercicios</h3><p id="nCounters" style="white-space:pre-line"></p><progress id="nProgress" max="7" value="0"></progress><div id="nGrid" class="grid"></div><small>🟢 Dominado · 🔴 Repaso · ⚪ Pendiente · borde morado: actual</small><div class="review"><h3>Ejercicios para repasar (<span id="nReviewCount">0</span>)</h3><p id="nReviewSummary" class="muted"></p><div id="nReviewItems" class="list"></div><button class="primary" id="nStartReview" disabled>Repaso bloqueado</button><button id="nNextRound" hidden>Otra ronda</button><button id="nExitReview" hidden>Volver a práctica general</button></div><button id="nReset">Reiniciar progreso</button></aside></div></main><script>const Q=[{"id":"p1-1","topic":"Problema 01 · Punto fijo y bisección","title":"Preparar el entorno","task":"Importa NumPy con el alias np y los métodos bisect y fixed_point desde scipy.optimize.","hint":"Usa import ... as ... y from ... import ...","explain":"Los alias y las importaciones permiten utilizar las funciones directamente.","steps":[0,1],"setup":"","solution":"import numpy as np\nfrom scipy.optimize import bisect, fixed_point","output":"np, bisect, fixed_point disponibles. Sin salida de consola."},{"id":"p1-2","topic":"Problema 01 · Punto fijo y bisección","title":"Definir las funciones","task":"Define f(x) = x − 2 sen(x), g(x) = 2 sen(x) y dg(x) = g′(x) = 2 cos(x). Usa los nombres f, g y dg.","hint":"Puedes usar def o lambda. Derivar sen(x) produce cos(x).","explain":"f busca ceros; g define la iteración de punto fijo y dg mide su pendiente.","steps":[2,3,4],"setup":"import numpy as np\nfrom scipy.optimize import bisect, fixed_point","solution":"f = lambda x: x - 2*np.sin(x)\ng = lambda x: 2*np.sin(x)\ndg = lambda x: 2*np.cos(x)","output":"f(1) ≈ −0.682941969615793\ng(1) ≈ 1.682941969615793\ndg(1) ≈ 1.080604611736279"},{"id":"p1-3","topic":"Problema 01 · Punto fijo y bisección","title":"Evaluar la función","task":"Evalúa f(1), f(2) y f(3). Guarda las respuestas en f_1, f_2 y f_3, respectivamente.","hint":"Invoca f con cada número como argumento.","explain":"Una llamada a la función sustituye su parámetro por el argumento.","steps":[5,6,7],"setup":"import numpy as np\nfrom scipy.optimize import bisect, fixed_point\nf = lambda x: x - 2*np.sin(x)\ng = lambda x: 2*np.sin(x)\ndg = lambda x: 2*np.cos(x)","solution":"f_1 = f(1)\nf_2 = f(2)\nf_3 = f(3)","output":"f_1 = -0.682941969615793\nf_2 = 0.181405146348637\nf_3 = 2.717759983880266"},{"id":"p1-4","topic":"Problema 01 · Punto fijo y bisección","title":"Bisección y residual","task":"Aproxima la raíz positiva en [1, 2] con bisect y xtol=1e-10. Guarda la raíz en r_bisect y |f(r_bisect)| en abs_f_r_bisect.","hint":"Utiliza bisect(f, a=..., b=..., xtol=...) y después abs(f(...)).","explain":"Bisección conserva un intervalo con cambio de signo. El residual indica qué tan cerca está f de cero, no el error exacto en x.","steps":[8,9],"setup":"import numpy as np\nfrom scipy.optimize import bisect, fixed_point\nf = lambda x: x - 2*np.sin(x)\ng = lambda x: 2*np.sin(x)\ndg = lambda x: 2*np.cos(x)\nf_1 = f(1)\nf_2 = f(2)\nf_3 = f(3)","solution":"r_bisect = bisect(f, a=1, b=2, xtol=1e-10)\nabs_f_r_bisect = abs(f(r_bisect))","output":"r_bisect = 1.8954942670534365\nabs_f_r_bisect = 3.186895192186512e-11"},{"id":"p1-5","topic":"Problema 01 · Punto fijo y bisección","title":"Punto fijo y diferencia","task":"Aproxima la raíz con fixed_point aplicado a g, desde x0=1.5, xtol=1e-10. Guarda r_fixed_point y la diferencia absoluta con r_bisect en diff_roots.","hint":"Llama fixed_point con g, no con f. Usa abs para la diferencia.","explain":"La iteración busca g(r)=r; SciPy usa aceleración por defecto. La diferencia compara las dos aproximaciones.","steps":[10,11],"setup":"import numpy as np\nfrom scipy.optimize import bisect, fixed_point\nf = lambda x: x - 2*np.sin(x)\ng = lambda x: 2*np.sin(x)\ndg = lambda x: 2*np.cos(x)\nf_1 = f(1)\nf_2 = f(2)\nf_3 = f(3)\nr_bisect = bisect(f, a=1, b=2, xtol=1e-10)\nabs_f_r_bisect = abs(f(r_bisect))","solution":"r_fixed_point = fixed_point(g, x0=1.5, xtol=1e-10)\ndiff_roots = abs(r_fixed_point - r_bisect)","output":"r_fixed_point = 1.895494267033981\ndiff_roots = 1.9455548283531243e-11"},{"id":"p1-6","topic":"Problema 01 · Punto fijo y bisección","title":"Evaluar la derivada","task":"Evalúa g′(r) en la raíz obtenida por bisección y guarda el resultado en g_prime_r_val.","hint":"Utiliza dg(r_bisect) o 2*np.cos(r_bisect).","explain":"El valor absoluto de g′ es menor que uno en esta raíz, condición suficiente de convergencia local con regularidad adecuada.","steps":[12],"setup":"import numpy as np\nfrom scipy.optimize import bisect, fixed_point\nf = lambda x: x - 2*np.sin(x)\ng = lambda x: 2*np.sin(x)\ndg = lambda x: 2*np.cos(x)\nf_1 = f(1)\nf_2 = f(2)\nf_3 = f(3)\nr_bisect = bisect(f, a=1, b=2, xtol=1e-10)\nabs_f_r_bisect = abs(f(r_bisect))\nr_fixed_point = fixed_point(g, x0=1.5, xtol=1e-10)\ndiff_roots = abs(r_fixed_point - r_bisect)","solution":"g_prime_r_val = dg(r_bisect)","output":"g_prime_r_val = -0.6380450483221156"},{"id":"p1-7","topic":"Problema 01 · Punto fijo y bisección","title":"Desafío integrador · 100 pts","task":"Escribe desde cero el programa original completo: importaciones, f, g y dg; f_1, f_2, f_3; r_bisect y abs_f_r_bisect con intervalo [1,2] y xtol=1e-10; r_fixed_point y diff_roots desde 1.5 con xtol=1e-10; g_prime_r_val.","hint":"Reúne las habilidades anteriores respetando las dependencias y los nombres de las variables.","explain":"Integra las rutinas numéricas y verifica sus resultados. La rúbrica original suma 100 puntos.","steps":[0,1,2,3,4,5,6,7,8,9,10,11,12],"setup":"","solution":"import numpy as np\nfrom scipy.optimize import bisect, fixed_point\nf = lambda x: x - 2*np.sin(x)\ng = lambda x: 2*np.sin(x)\ndg = lambda x: 2*np.cos(x)\nf_1 = f(1)\nf_2 = f(2)\nf_3 = f(3)\nr_bisect = bisect(f, a=1, b=2, xtol=1e-10)\nabs_f_r_bisect = abs(f(r_bisect))\nr_fixed_point = fixed_point(g, x0=1.5, xtol=1e-10)\ndiff_roots = abs(r_fixed_point - r_bisect)\ng_prime_r_val = dg(r_bisect)","output":"f_1 = -0.682941969615793\nf_2 = 0.181405146348637\nf_3 = 2.717759983880266\nr_bisect = 1.8954942670534365\nabs_f_r_bisect = 3.186895192186512e-11\nr_fixed_point = 1.895494267033981\ndiff_roots = 1.9455548283531243e-11\ng_prime_r_val = -0.6380450483221156"}],OPTIONS=[["import numpy as np"],["from scipy.optimize import bisect, fixed_point","from scipy.optimize import fixed_point, bisect"],["f = lambda x: x - 2*np.sin(x)"],["g = lambda x: 2*np.sin(x)"],["dg = lambda x: 2*np.cos(x)"],["f_1 = f(1)"],["f_2 = f(2)"],["f_3 = f(3)"],["r_bisect = bisect(f, a=1, b=2, xtol=1e-10)","r_bisect = bisect(f,a=1,b=2,xtol=1e-10)","r_bisect = bisect(f,a=1,xtol=1e-10,b=2)","r_bisect = bisect(f,b=2,a=1,xtol=1e-10)","r_bisect = bisect(f,b=2,xtol=1e-10,a=1)","r_bisect = bisect(f,xtol=1e-10,a=1,b=2)","r_bisect = bisect(f,xtol=1e-10,b=2,a=1)","r_bisect = bisect(f,1,2,xtol=1e-10)","r_bisect = bisect(f,1,b=2,xtol=1e-10)"],["abs_f_r_bisect = abs(f(r_bisect))","abs_f_r_bisect = np.abs(f(r_bisect))","abs_f_r_bisect = np.absolute(f(r_bisect))","abs_f_r_bisect = np.fabs(f(r_bisect))"],["r_fixed_point = fixed_point(g, x0=1.5, xtol=1e-10)","r_fixed_point = fixed_point(g,1.5,xtol=1e-10)","r_fixed_point = fixed_point(g,xtol=1e-10,x0=1.5)"],["diff_roots = abs(r_fixed_point - r_bisect)","diff_roots = abs(r_fixed_point-r_bisect)","diff_roots = abs(r_bisect-r_fixed_point)","diff_roots = np.abs(r_fixed_point-r_bisect)","diff_roots = np.abs(r_bisect-r_fixed_point)","diff_roots = np.absolute(r_fixed_point-r_bisect)","diff_roots = np.absolute(r_bisect-r_fixed_point)","diff_roots = np.fabs(r_fixed_point-r_bisect)","diff_roots = np.fabs(r_bisect-r_fixed_point)"],["g_prime_r_val = dg(r_bisect)","g_prime_r_val = 2*np.cos(r_bisect)","g_prime_r_val = np.cos(r_bisect)*2"]],RUBRIC=[[5,10,"Valor de f(1)"],[6,5,"Valor de f(2)"],[7,5,"Valor de f(3)"],[9,20,"Residual de bisección"],[11,20,"Diferencia de raíces"],[12,10,"Derivada en la raíz"],[2,10,"Función f"],[3,10,"Función g"],[8,5,"Llamada bisect"],[10,5,"Llamada fixed_point"]];
+function createStudyEngine(key,total,legacy,stableIds=null){
+ const indices=Array.from({length:total},(_,i)=>i),valid=i=>Number.isInteger(i)&&i>=0&&i<total;
+ const count=v=>Number.isInteger(v)&&v>=0?v:0;
+ const fresh=()=>({answer:'',hints:0,revealed:false,visible:false,checked:false,ok:false,state:'',message:''});
+ function cleanAttempt(a){return {...fresh(),answer:typeof a?.answer==='string'?a.answer:'',hints:count(a?.hints),revealed:!!a?.revealed,visible:!!a?.visible,checked:!!a?.checked,ok:!!a?.ok,state:typeof a?.state==='string'?a.state:'',message:typeof a?.message==='string'?a.message:''}}
+ const row=()=>({worked:false,correct:false,queued:false,errors:0,consults:0,attempts:0,hints:0,main:fresh(),review:fresh()});
+ let st={rows:indices.map(row),mode:'main',mainIndex:0,reviewIndex:-1,round:[],roundNo:0};
+ let stored=null;try{stored=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+ if(key==='cinco-py-study-v1'&&total===24&&stored&&Array.isArray(stored.rows)&&stored.rows.length===23){stored={...stored,rows:[...stored.rows,row()]};}
+ if(stored&&Array.isArray(stored.rows)&&(stableIds?Array.isArray(stored.ids):stored.rows.length===total)){
+  const previous=stored;
+  if(stableIds){const oldIds=stored.ids,remap=i=>stableIds.indexOf(oldIds[i]);stored={...previous,rows:stableIds.map(id=>previous.rows[oldIds.indexOf(id)]),mainIndex:remap(previous.mainIndex),reviewIndex:remap(previous.reviewIndex),round:(Array.isArray(previous.round)?previous.round:[]).map(remap).filter(valid)}}
+  st.rows=stored.rows.map(r=>({worked:!!r?.worked,correct:!!r?.correct,queued:!!r?.queued,errors:count(r?.errors),consults:count(r?.consults),attempts:count(r?.attempts),hints:count(r?.hints),main:cleanAttempt(r?.main),review:cleanAttempt(r?.review)}));
+  st.mainIndex=valid(stored.mainIndex)?stored.mainIndex:0;st.round=[...new Set((Array.isArray(stored.round)?stored.round:[]).filter(valid))];st.reviewIndex=st.round.includes(stored.reviewIndex)?stored.reviewIndex:st.round[0]??-1;st.roundNo=count(stored.roundNo);st.mode=stored.mode==='review'?'review':'main';
+ }else{
+  for(const i of indices){const r=st.rows[i],prior=legacy.done.includes(i),err=legacy.review[i];r.worked=prior||!!err;r.correct=prior;r.queued=!!err;r.errors=count(err?.errors);r.consults=count(err?.consults)||(err?.solution?1:0);r.attempts=Math.max(prior?1:0,r.errors)}
+  st.mainIndex=indices.find(i=>!st.rows[i].worked)??0;
+ }
+ const pending=()=>indices.filter(i=>st.rows[i].queued),unworked=()=>indices.filter(i=>!st.rows[i].worked),unlocked=()=>unworked().length===0;
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(stableIds?{...st,ids:stableIds}:st))}catch(e){}};
+ const active=()=>st.mode==='review'?st.round:indices;
+ const index=()=>st.mode==='review'?st.reviewIndex:st.mainIndex;
+ const attempt=(i=index())=>st.rows[i][st.mode];
+ const roundRemaining=()=>st.round.filter(i=>st.rows[i].queued&&!st.rows[i].review.checked&&!st.rows[i].review.revealed);
+ function select(i){if(!active().includes(i))return false;if(st.mode==='review')st.reviewIndex=i;else st.mainIndex=i;save();return true}
+ function newRound(){if(!unlocked()||!pending().length)return false;st.mode='review';st.round=pending();st.roundNo++;for(const i of st.round)st.rows[i].review=fresh();st.reviewIndex=st.round[0];save();return true}
+ function startReview(){if(!unlocked()||!pending().length)return false;if(st.round.length&&roundRemaining().length&&st.round.some(i=>st.rows[i].queued)){st.mode='review';if(!st.round.includes(st.reviewIndex)||!st.rows[st.reviewIndex].queued)st.reviewIndex=roundRemaining()[0]??st.round.find(i=>st.rows[i].queued);save();return true}return newRound()}
+ function main(){st.mode='main';save()}
+ function check(ok){const i=index(),r=st.rows[i],a=attempt(i);r.attempts++;a.checked=true;a.ok=ok;if(st.mode==='main')r.worked=true;if(ok){if(!a.revealed){r.correct=true;if(st.mode==='review')r.queued=false}else r.queued=true}else{r.errors++;r.queued=true}save();return r}
+ function consult(){const i=index(),r=st.rows[i],a=attempt(i);r.consults++;r.queued=true;a.revealed=true;a.visible=true;if(st.mode==='main')r.worked=true;save()}
+ function hint(){const r=st.rows[index()],a=attempt();r.hints++;a.hints++;save();return a.hints}
+ function retry(){st.rows[index()][st.mode]=fresh();save()}
+ function reset(){st={rows:indices.map(row),mode:'main',mainIndex:0,reviewIndex:-1,round:[],roundNo:0};save()}
+ if(st.mode==='review'&&(!unlocked()||!st.round.length))st.mode='main';
+ save();
+ return {get st(){return st},total,indices,pending,unworked,unlocked,save,active,index,attempt,roundRemaining,select,startReview,newRound,main,check,consult,hint,retry,reset,status:i=>st.rows[i].queued?'wrong':st.rows[i].correct?'correct':'pending'}
+}
+function studySidebar(p,e,title,show,reset){
+ const q=id=>$(p+id),render=()=>{
+  const pending=e.pending(),remaining=e.unworked(),isReview=e.st.mode==='review',cleared=e.indices.filter(i=>e.status(i)==='correct').length,worked=e.total-remaining.length,roundLeft=e.roundRemaining();
+  q('Counters').textContent=worked+' / '+e.total+' primera vuelta\n'+cleared+' dominados · '+pending.length+' para repasar · '+remaining.length+' sin trabajar';
+  q('Progress').value=worked;
+  const grid=q('Grid');grid.replaceChildren();
+  for(const i of e.active()){const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.dataset.status=e.status(i);b.setAttribute('aria-current',i===e.index()?'step':'false');b.setAttribute('aria-label','Ejercicio '+(i+1)+' · '+title(i)+' · '+(e.status(i)==='wrong'?'para repasar':e.status(i)==='correct'?'dominado':'pendiente'));b.title=title(i);b.onclick=()=>{if(e.select(i))show()};grid.append(b)}
+  q('ReviewCount').textContent=String(pending.length);
+  q('ReviewSummary').textContent=!e.unlocked()?'Bloqueado: faltan '+remaining.length+' ejercicios de la primera vuelta. Puedes consultar la lista, pero no iniciar el repaso.':!pending.length?'Sin ejercicios pendientes de repaso.':isReview?'Ronda '+e.st.roundNo+' · '+roundLeft.length+' sin intentar en esta ronda.':'Primera vuelta completa. Refuerza únicamente los ejercicios de la lista.';
+  const list=q('ReviewItems');list.replaceChildren();
+  for(const i of pending){const r=e.st.rows[i],item=document.createElement('div'),name=document.createElement('strong'),meta=document.createElement('small');item.className='study-review-entry';name.textContent=(i+1)+'. '+title(i);meta.textContent=r.errors+' '+(r.errors===1?'error':'errores')+' · '+r.consults+' '+(r.consults===1?'consulta':'consultas')+' de solución';item.append(name,meta);list.append(item)}
+  q('StartReview').hidden=isReview;q('StartReview').disabled=!e.unlocked()||!pending.length;q('StartReview').textContent=e.unlocked()?'Repasar errores':'Repaso bloqueado';
+  q('ExitReview').hidden=!isReview;q('NextRound').hidden=!isReview||!pending.length||roundLeft.length>0;q('NextRound').disabled=q('NextRound').hidden;
+  q('Status').textContent=isReview?'Repaso · ronda '+e.st.roundNo+' · '+pending.length+' por reforzar':'Primera vuelta · '+worked+' / '+e.total+' trabajados';
+  q('Finish').hidden=isReview?pending.length!==0&&roundLeft.length!==0:!e.unlocked();
+  q('FinishTitle').textContent=isReview?(pending.length?'Ronda finalizada':'¡Repaso completado!'):(pending.length?'Primera vuelta completada':'¡Todos los ejercicios dominados!');
+  q('FinishText').textContent=isReview?(pending.length?'Quedan '+pending.length+' retos. Inicia otra ronda para resolverlos sin consultar la solución.':'No quedan errores pendientes. Puedes volver a la práctica general.'):(pending.length?'Ya puedes iniciar el repaso de los '+pending.length+' ejercicios registrados.':'No quedan retos pendientes de repaso.');
+  const r=e.st.rows[e.index()];q('AttemptInfo').textContent=r?'Intentos: '+r.attempts+' · Pistas: '+r.hints+' · Errores: '+r.errors+' · Consultas de solución: '+r.consults:'';
+ };
+ q('StartReview').onclick=()=>{if(e.startReview())show()};
+ q('ExitReview').onclick=()=>{e.main();show()};
+ q('NextRound').onclick=()=>{if(e.st.mode==='review'&&!e.roundRemaining().length&&e.newRound())show()};
+ q('Reset').onclick=()=>{if(confirm('¿Reiniciar el progreso, las respuestas y el repaso de esta sección?')){e.reset();reset?.();show()}};
+ return render;
+}
+function studyNext(e,direction,show){
+ const list=e.active(),i=e.index(),pos=list.indexOf(i);
+ if(direction<0){if(pos>0&&e.select(list[pos-1]))show();return}
+ if(pos<list.length-1){if(e.select(list[pos+1]))show();return}
+ const remaining=e.st.mode==='review'?e.roundRemaining():e.unworked();
+ if(remaining.length&&remaining[0]!==i){if(e.select(remaining[0]))show()}
+}
+function studyNavButtons(e,prev,next){
+ const list=e.active(),i=e.index(),pos=list.indexOf(i),remaining=e.st.mode==='review'?e.roundRemaining():e.unworked();
+ prev.disabled=pos<=0;next.disabled=pos===list.length-1&&!remaining.some(j=>j!==i);
+ next.textContent=pos===list.length-1&&remaining.some(j=>j!==i)?'Ir a pendiente →':'Siguiente →';
+}
+
+
+
+function pyTokenize(code){
+ const lines=String(code).replace(/\r\n?/g,'\n').split('\n'),out=[];
+ for(const raw of lines){
+  if(!raw.trim()||/^\s*#/.test(raw))continue;
+  const tokens=[];let i=0;
+  while(i<raw.length){
+   const rest=raw.slice(i);let m;
+   if((m=/^\s+/.exec(rest))){i+=m[0].length;continue}
+   if(rest[0]==='#')break;
+   if((m=/^[fF]?(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/.exec(rest))){let v=m[0],p=/^[fF]/.test(v)?1:0;tokens.push((p?'f:':'str:')+v.slice(p+1,-1));i+=v.length;continue}
+   if((m=/^(?:\d[\d_]*(?:\.[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d[\d_]*)?/.exec(rest))){const v=m[0].replace(/_/g,'');if(!Number.isFinite(Number(v))||/^0\d+$/.test(v)&&Number(v)!==0||/__|_$/.test(m[0])||/_[.eE]|[.eE]_/.test(m[0]))return null;tokens.push('n:'+String(Number(v)));i+=m[0].length;continue}
+   if((m=/^[A-Za-z_]\w*/.exec(rest))){tokens.push('id:'+m[0]);i+=m[0].length;continue}
+   if((m=/^(?:\*\*|\/\/|==|!=|<=|>=|:=|[+\-*/%@^=.,:()[\]{};<>])/.exec(rest))){tokens.push(m[0]);i+=m[0].length;continue}
+   return null;
+  }
+  if(tokens.length){if(tokens[tokens.length-1]===';')tokens.pop();out.push([/^[ \t]/.test(raw)?1:0,tokens]);}
+ }
+ return out;
+}
+function pySame(a,b){return a!==null&&b!==null&&JSON.stringify(a)===JSON.stringify(b)}
+
+/* Restricted mathematical expression evaluator; never eval user code. */
+const PY_MATH_FUNCS=Object.freeze({sin:[1,Math.sin],cos:[1,Math.cos],tan:[1,Math.tan],exp:[1,Math.exp],arctan:[1,Math.atan],sqrt:[1,Math.sqrt],log:[1,Math.log],abs:[1,Math.abs],absolute:[1,Math.abs],square:[1,x=>x*x],power:[2,Math.pow],multiply:[2,(a,b)=>a*b],divide:[2,(a,b)=>a/b],add:[2,(a,b)=>a+b],subtract:[2,(a,b)=>a-b],negative:[1,x=>-x]});
+function pyMathParse(tokens,variable='x'){
+ if(!tokens.length||tokens.length>256)throw Error('Expresión fuera del alcance');
+ let i=0;const peek=()=>tokens[i],take=()=>tokens[i++],expect=t=>{if(take()!==t)throw Error('Sintaxis')};
+ function primary(){
+  const t=take();if(!t)throw Error('Expresión incompleta');
+  if(t.startsWith('n:'))return ['n',Number(t.slice(2))];
+  if(t==='id:'+variable)return ['x'];
+  if(t==='('){let node=add();expect(')');return node}
+  if(t==='id:np'){expect('.');let name=take();if(!name?.startsWith('id:'))throw Error('Nombre');name=name.slice(3);
+   if(name==='pi'||name==='e')return ['n',name==='pi'?Math.PI:Math.E];
+   if(!Object.hasOwn(PY_MATH_FUNCS,name))throw Error('Función no admitida');
+   expect('(');const args=[add()];while(peek()===','){take();if(peek()===')')break;args.push(add())}expect(')');
+   if(args.length!==PY_MATH_FUNCS[name][0])throw Error('Argumentos');return ['call',name,...args];
+  }
+  throw Error('Nombre no admitido');
+ }
+ function power(){let a=primary();if(peek()==='**'){take();a=['**',a,unary()]}return a}
+ function unary(){if(peek()==='+'||peek()==='-'){const op=take();return [op==='+'?'pos':'neg',unary()]}return power()}
+ function mul(){let a=unary();while(peek()==='*'||peek()==='/'){let op=take();a=[op,a,unary()]}return a}
+ function add(){let a=mul();while(peek()==='+'||peek()==='-'){let op=take();a=[op,a,mul()]}return a}
+ const tree=add();if(i!==tokens.length)throw Error('Tokens sobrantes');return tree;
+}
+function pyMathValue(t,x){switch(t[0]){
+ case 'n':return t[1];case 'x':return x;
+ case 'pos':return +pyMathValue(t[1],x);case 'neg':return -pyMathValue(t[1],x);
+ case '+':return pyMathValue(t[1],x)+pyMathValue(t[2],x);case '-':return pyMathValue(t[1],x)-pyMathValue(t[2],x);
+ case '*':return pyMathValue(t[1],x)*pyMathValue(t[2],x);case '/':return pyMathValue(t[1],x)/pyMathValue(t[2],x);
+ case '**':return Math.pow(pyMathValue(t[1],x),pyMathValue(t[2],x));case 'call':return PY_MATH_FUNCS[t[1]][1](...t.slice(2).map(a=>pyMathValue(a,x)));
+ default:throw Error('Operación no admitida')
+}}
+function pyMathEquivalent(a,b,va='x',vb='x'){
+ try{const aa=pyMathParse(a,va),bb=pyMathParse(b,vb);
+  // A variety of deterministic inputs, including near zeros, and the class domains.
+  const samples=[-6,-5,-4.2,-Math.PI,-2.391525,-2,-1.783028,-1.3,-1,-.5,-.01546694,-1e-7,0,1e-7,.015,.25,.5,1,1.5,2,2.5,2.749846763,3,Math.PI,3.141620664,4,5,6];
+  for(let k=0;k<97;k++)samples.push(-6+12*((k*53%97)+.371)/97);
+  return samples.every(x=>{const p=pyMathValue(aa,x),q=pyMathValue(bb,x);return Number.isFinite(p)&&Number.isFinite(q)&&Math.abs(p-q)<=2e-11*Math.max(1,Math.abs(q))});
+ }catch(e){return false}
+}
+const PY_RESERVED=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
+function pyMathParameter(t){const n=t?.startsWith('id:')?t.slice(3):'';return n&&!PY_RESERVED.has(n)&&n!=='np'?n:null}
+function pyMathBlocks(rows){
+ const out=[];for(let i=0;i<rows.length;i++){
+  const [ind,t]=rows[i];if(ind) return null;
+  if(t[0]?.startsWith('id:')&&t[1]==='='&&t[2]==='id:lambda'){
+   const name=pyMathParameter(t[0]),v=pyMathParameter(t[3]);if(!name||!v||t[4]!==':'||t.length<6)return null;
+   out.push({kind:'function',name,v,expr:t.slice(5)});continue
+  }
+  if(t[0]==='id:def'){
+   const name=pyMathParameter(t[1]),v=pyMathParameter(t[3]);if(!name||!v||t[2]!=='('||t[4]!==')'||t[5]!==':')return null;
+   let expr;if(t.length>6){if(t[6]!=='id:return'||t.length<8)return null;expr=t.slice(7)}
+   else{const next=rows[++i];if(!next||next[0]!==1||next[1][0]!=='id:return'||next[1].length<2)return null;expr=next[1].slice(1)}
+   out.push({kind:'function',name,v,expr});continue
+  }
+  out.push({kind:'line',tokens:t});
+ }return out
+}
+function pySemanticMatch(actual,reference,allowExpression){
+ const a=pyMathBlocks(actual),b=pyMathBlocks(reference);
+ if(!a||!b||a.length!==b.length)return false;
+ return a.every((v,i)=>{const w=b[i];if(v.kind!==w.kind)return false;
+  if(v.kind==='function')return v.name===w.name&&pyMathEquivalent(v.expr,w.expr,v.v,w.v);
+  if(JSON.stringify(v.tokens)===JSON.stringify(w.tokens))return true;
+  return allowExpression&&a.length===1&&pyMathEquivalent(v.tokens,w.tokens);
+ });
+}
+function pyValidate(input,q){
+ if(typeof input!=='string'||input.length>16000)return false;
+ const actual=pyTokenize(input);if(!actual||!actual.length)return false;
+ const expected=[q.solution,...q.alts];
+ if(expected.some(v=>pySame(actual,pyTokenize(v))))return true;
+ const allowExpression=['np.exp(-x)','np.arctan(x)','np.cos(5*x) - np.sin(3*x)','np.exp(-x**2)'].includes(q.solution);
+ return expected.some(v=>{const ref=pyTokenize(v);return ref&&pySemanticMatch(actual,ref,allowExpression)});
+}
+
+
+
+function pyIdeHighlight(source){
+ const esc=v=>v.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ const keywords=new Set('import from as def return lambda if elif else for while in is not and or pass break continue try except finally raise with yield assert del global nonlocal class async await'.split(' '));
+ const names=new Set('np numpy scipy plt matplotlib linalg optimize'.split(' '));
+ const builtins=new Set('True False None abs max min sum len range print float int bool list tuple dict'.split(' '));
+ const re=/#[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*|[+\-*/%@=<>!&|^~:]+/g;
+ let result='',last=0,match,defNext=false;
+ while((match=re.exec(source))!==null){const v=match[0];result+=esc(source.slice(last,match.index));let kind='';
+  if(v[0]==='#')kind='comment';else if(v[0]==='"'||v[0]==="'")kind='string';else if(/^(?:\d|\.\d)/.test(v))kind='number';
+  else if(keywords.has(v)){kind='keyword';defNext=v==='def'||v==='class'}
+  else if(defNext){kind='function';defNext=false}
+  else if(names.has(v))kind='module';else if(builtins.has(v))kind='builtin';else if(/^[A-Za-z_]/.test(v)&&/^\s*\(/.test(source.slice(re.lastIndex)))kind='function';
+  else if(/^[+\-*/%@=<>!&|^~:]/.test(v))kind='operator';
+  result+=kind?'<span class="ide-'+kind+'">'+esc(v)+'</span>':esc(v);last=re.lastIndex;
+ }return result+esc(source.slice(last));
+}
+
+const $=id=>document.getElementById(id);
+function grade(code,q){
+ if(code.length>16000)return {ok:false,score:0,matched:[]};
+ const tok=pyTokenize(code),a=tok&&pyMathBlocks(tok);if(!a)return {ok:false,score:0,matched:[]};
+ const match=(v,w)=>v.kind===w.kind&&(v.kind==='function'?v.name===w.name&&pyMathEquivalent(v.expr,w.expr,v.v,w.v):JSON.stringify(v.tokens)===JSON.stringify(w.tokens));
+ const refs=OPTIONS.map(variants=>variants.map(v=>pyMathBlocks(pyTokenize(v))[0]));
+ const matched=q.steps.filter(j=>a.some(v=>refs[j].some(w=>match(v,w))));
+ const ok=a.length===q.steps.length&&q.steps.every((j,i)=>refs[j].some(w=>match(a[i],w)));
+ const score=RUBRIC.reduce((n,[j,p])=>n+(matched.includes(j)?p:0),0);
+ return {ok,score,matched};
+}
+const e=createStudyEngine('neural-python-study-v1',Q.length,{done:[],review:{}},Q.map(q=>q.id));
+let audio,sound=true;try{sound=localStorage.getItem('neural-python-sound')!=='off'}catch(_){}
+function playFeedback(ok){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();for(const [i,f] of (ok?[523,659,784]:[330,220]).entries()){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.1;o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.15)}}catch(_){}}
+function syncScroll(){const t=$('code');$('mirror').scrollTop=t.scrollTop;$('mirror').scrollLeft=t.scrollLeft;$('lines').scrollTop=t.scrollTop}
+function sync(){const t=$('code');$('mirror').innerHTML=pyIdeHighlight(t.value)+'\n';$('lines').textContent=t.value.split('\n').map((_,i)=>i+1).join('\n');$('editor').classList.add('ready');syncScroll()}
+function paint(){const q=Q[e.index()],a=e.attempt();$('feedback').dataset.state=a.state;$('feedback').textContent=a.message;$('solution').hidden=!a.visible;$('reveal').textContent=a.visible?'Ocultar solución':'Ver solución';$('reference').innerHTML=pyIdeHighlight(q.solution);$('result').textContent=q.output;$('terminal').textContent=a.checked&&a.ok?q.output:a.state==='wrong'?'[ERROR] Revisa el código. El reto queda en la cola de repaso.':'› Escribe y comprueba tu código para ver la salida esperada.';$('explain').textContent=a.checked&&a.ok?q.explain:'';$('rubric').hidden=e.index()!==Q.length-1||!a.checked;if(!$('rubric').hidden){const g=grade(a.answer,q);$('rubric').textContent='Rúbrica orientativa: '+g.score+' / 100 pts por instrucciones reconocidas.\n'+RUBRIC.map(([j,p,t])=>(g.matched.includes(j)?'✓ ':'· ')+p+' pts · '+t).join('\n')+'\nPara aprobar el reto, el programa completo debe ser correcto.'}}
+function refresh(){sidebar();studyNavButtons(e,$('prev'),$('next'))}
+function show(){const q=Q[e.index()],a=e.attempt();$('title').textContent='Reto '+(e.index()+1)+' · '+q.title;$('topic').textContent=q.topic;$('task').textContent=q.task;$('context').hidden=!q.setup;$('setup').innerHTML=pyIdeHighlight(q.setup);$('code').value=a.answer;$('code').scrollTop=0;$('code').scrollLeft=0;sync();paint();refresh()}
+const sidebar=studySidebar('n',e,i=>Q[i].title,show);
+function message(state,msg){const a=e.attempt();a.state=state;a.message=msg;e.save();paint();refresh()}
+$('code').oninput=()=>{const a=e.attempt();a.answer=$('code').value;a.ok=false;a.state='';a.message='';e.save();sync();paint()};
+$('code').onscroll=syncScroll;
+let escapeTab=false;$('code').onblur=()=>escapeTab=false;
+$('code').onkeydown=ev=>{const t=$('code');if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter'){ev.preventDefault();$('check').click();return}if(ev.key==='Escape'){escapeTab=true;return}if(ev.key==='Tab'){if(escapeTab||ev.shiftKey||ev.ctrlKey||ev.altKey||ev.metaKey){escapeTab=false;return}ev.preventDefault();t.setRangeText('    ',t.selectionStart,t.selectionEnd,'end');t.oninput()}else if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();const line=t.value.slice(0,t.selectionStart).split('\n').at(-1),indent=(line.match(/^\s*/)||[''])[0]+(line.trimEnd().endsWith(':')?'    ':'');t.setRangeText('\n'+indent,t.selectionStart,t.selectionEnd,'end');t.oninput()}};
+$('check').onclick=()=>{const a=e.attempt(),q=Q[e.index()];a.answer=$('code').value;if(!a.answer.trim()){message('hint','Escribe código antes de comprobar.');return}const g=grade(a.answer,q);e.check(g.ok);message(g.ok?'correct':'wrong',g.ok?'✓ Código correcto. '+(e.st.rows[e.index()].queued?'Se conserva para repaso.':''):'✗ Código no reconocido. Revisa los nombres, argumentos y orden de las instrucciones. Las variantes válidas no contempladas deben verificarse en Python.');playFeedback(g.ok)};
+$('hint').onclick=()=>{e.hint();message('hint',Q[e.index()].hint)};
+$('reveal').onclick=()=>{const a=e.attempt();if(a.visible){a.visible=false;e.save()}else e.consult();paint();refresh()};
+$('retry').onclick=()=>{e.retry();show()};
+$('prev').onclick=()=>studyNext(e,-1,show);$('next').onclick=()=>studyNext(e,1,show);
+$('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('neural-python-sound',sound?'on':'off')}catch(_){}$('sound').textContent=sound?'◉ Audio ON':'○ Audio OFF'};
+$('sound').textContent=sound?'◉ Audio ON':'○ Audio OFF';
+$('download').onclick=()=>{const q=Q[e.index()],blob=new Blob([q.setup+'\n'+q.solution+'\n'],{type:'text/x-python'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=q.id+'.py';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+show();
+</script></body></html>
