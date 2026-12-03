@@ -224,9 +224,9 @@ function pyIdeSyncScroll(){
 }
 function pyIdeSync(){
  const t=$('pyAnswer'),pre=$('pyCodePreview'),numbers=$('pyLineNumbers');if(!t||!pre||!numbers)return;
- pre.innerHTML=pyIdeHighlight(t.value)+'\n';
+ pre.innerHTML=pyIdeHighlight(t.value)+(t.value.endsWith('\n')||!t.value?' ':'');
  numbers.textContent=Array.from({length:t.value.split('\n').length},(_,i)=>i+1).join('\n');
- pyIdeSyncScroll();
+ $('pyEditorShell')?.classList.add('ide-ready');pyIdeSyncScroll();
 }
 function pyIdeShow(i){
  const setup=$('pySetupCode');if(setup)setup.innerHTML=pyIdeHighlight(pyIdeContext(i));
