@@ -16,7 +16,7 @@ La página principal incluye búsqueda, filtros por categoría, vistas de tarjet
 |---|---|---|
 | WordBloom — English vocabulary | [Abrir ↗](https://duvancalderon.github.io/Demos/English/) | [Ver carpeta](./English/) |
 | WordArc — Interactive Vocabulary Lab (11 palabras) | [Abrir ↗](https://duvancalderon.github.io/Demos/English/WordArc-Lab/) | [Ver carpeta](./English/WordArc-Lab/) |
-| Body Vocabulary — 19 pictures and 38 dictations | [Open ↗](https://duvancalderon.github.io/Demos/English/Body-Vocabulary/) | [Source](./English/Body-Vocabulary/) |
+| Body Vocabulary — 34 pictures, 38 dictations and 3 stories | [Open ↗](https://duvancalderon.github.io/Demos/English/Body-Vocabulary/) | [Source](./English/Body-Vocabulary/) |
 
 ### 🐍 Python
 
