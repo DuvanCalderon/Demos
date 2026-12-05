@@ -29,7 +29,7 @@ pre.code,pre.console{color-scheme:dark;background:#0f0f10;border-color:#3a3a3d;c
 :root{--bg:#faf7ef;--panel:#fffdf8;--line:#e6dcc7;--text:#39342b;--muted:#756b58;--accent:#8a652e;--green:#286746;--red:#a1384d}body{background:radial-gradient(ellipse at top right,#f4e6c5,transparent 56%),var(--bg)}.stat strong{color:#8a652e}.bar{background:#eee5d3}.bar div{background:linear-gradient(90deg,#c7a269,#efd49c)}button,select{background:#f6efe0;border-color:#ded0b5}button:hover:not(:disabled){background:#f1e4cb;border-color:#c3a36d}button.primary{background:#edd5a6;color:#503a19;border-color:#c9a66c}button.active{background:#f0e3c6;border-color:#c3a36d;color:#694b20}.pill{background:#f6ecd5;color:#70501e;border-color:#dfcba5}.mini{background:#faf6eb;border-color:var(--line)}.expected-shell{background:#f6efe0}.expected-output{color:#70501e}.sound-toggle[aria-pressed="true"]{color:#70501e;border-color:#c9a66c}.feedback{background:#f5efe2}</style></head><body>
 <header><a href="../../../">← Learning Studio</a><span class="pill">PYTHON · CLASE 19</span><div class="header-tools"><span id="runtime" role="status" class="muted">Motor Python: se carga al ejecutar</span><button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="Silenciar efectos de sonido">🔊 Sonido: ON</button></div></header>
 <main><section class="hero"><div class="eyebrow">Laboratorio interactivo / 019</div><h1>MatchLab<span style="color:var(--accent)">.</span></h1><p class="muted">Sentencia match en Python 3.10: match, case y comodín. Escribe, ejecuta, depura y vuelve a practicar tus errores.</p><div class="stats"><div class="stat"><small>Primera vuelta</small><strong id="progress">0/8</strong></div><div class="stat"><small>Dominados</small><strong id="mastered">0</strong></div><div class="stat"><small>Para repasar</small><strong id="pending">0</strong></div><div class="stat"><small>Puntos</small><strong id="score">0</strong></div></div><div class="bar" role="progressbar" aria-label="Primera vuelta" aria-valuemin="0" aria-valuemax="8"><div id="bar"></div></div><nav aria-label="Secciones"><button data-tab="practice" class="active">⌨ Práctica</button><button data-tab="learn">Conceptos y simulador</button><button data-tab="review">Ejercicios para repasar</button><button id="reset">Reiniciar progreso</button></nav><small id="storage"></small></section>
-<section id="practice" class="layout"><article class="panel"><div class="eyebrow" id="mode"></div><p><span class="pill" id="kind"></span></p><h2 id="title"></h2><p id="prompt"></p><h3 class="example-heading">Ejemplo de entrada (input)</h3><p class="muted example-note">Estas variables ya existen. Escribe únicamente tu solución en main.py. Usa match para resolver los retos; las demás operaciones quedan a tu criterio. La validación probará otros valores.</p><div id="givenWrap" class="given-shell" hidden><div class="given-toolbar"><span class="given-file" id="givenFile">variables.py</span><span class="given-readonly">Solo lectura</span></div><pre id="given" class="given-code" aria-label="Código Python de referencia"></pre></div><div class="expected-shell"><h3>Salida esperada (output)</h3><pre id="expected" class="expected-output"></pre></div><div class="toolbar"><span id="filename">main.py</span><span>Tab: 4 espacios · Ctrl + Enter: validar</span></div><div class="editor"><pre id="highlight" aria-hidden="true"></pre><textarea id="answer" aria-label="Editor de respuesta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div><div class="buttons"><button id="run">▶ Ejecutar</button><button id="check" class="primary">Validar respuesta</button><button id="hint">Pista</button><button id="solution">Mostrar solución</button><button id="fresh">Nuevo intento</button><button id="finish" hidden>Completar con solución</button></div><small id="attempts"></small><div id="help" hidden class="feedback"></div><div id="sol" hidden><h3>Solución explicada</h3><pre id="solcode" class="code"></pre><p id="explain"></p></div><h3 style="margin-top:18px">Terminal / salida</h3><pre id="output" class="console" aria-live="polite">>>> Listo.</pre><div id="feedback" class="feedback" role="status" hidden></div><div class="buttons"><button id="prev">← Anterior</button><button id="next">Siguiente →</button><button id="general" hidden>Volver a práctica general</button></div></article><aside class="panel side"><h3>Mapa de retos</h3><small id="maplabel"></small><div class="grid" id="grid"></div><div class="legend">🟢 Dominado · 🔴 Repaso pendiente<br>⚪ Pendiente · 🟣 Borde: reto actual</div><p id="roundmsg" class="muted"></p><button id="round" class="primary">Iniciar repaso</button></aside></section>
+<section id="practice" class="layout"><article class="panel"><div class="eyebrow" id="mode"></div><p><span class="pill" id="kind"></span></p><h2 id="title"></h2><p id="prompt"></p><h3 class="example-heading">Ejemplo de entrada (input)</h3><p class="muted example-note">Estas variables ya existen. Escribe únicamente tu solución en main.py. Usa match para resolver los retos; las demás operaciones quedan a tu criterio. La validación probará otros valores.</p><div id="givenWrap" class="given-shell" hidden><div class="given-toolbar"><span class="given-file" id="givenFile">variables.py</span><span class="given-readonly">Solo lectura</span></div><pre id="given" class="given-code" aria-label="Código Python de referencia"></pre></div><div class="expected-shell"><h3>Salida esperada (output)</h3><pre id="expected" class="expected-output"></pre></div><div class="toolbar"><span id="filename">main.py</span><span>Enter: autoindentación · Tab / Shift + Tab · Ctrl + Enter: validar</span></div><div class="editor"><pre id="highlight" aria-hidden="true"></pre><textarea id="answer" aria-label="Editor de respuesta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div><div class="buttons"><button id="run">▶ Ejecutar</button><button id="check" class="primary">Validar respuesta</button><button id="hint">Pista</button><button id="solution">Mostrar solución</button><button id="fresh">Nuevo intento</button><button id="finish" hidden>Completar con solución</button></div><small id="attempts"></small><div id="help" hidden class="feedback"></div><div id="sol" hidden><h3>Solución explicada</h3><pre id="solcode" class="code"></pre><p id="explain"></p></div><h3 style="margin-top:18px">Terminal / salida</h3><pre id="output" class="console" aria-live="polite">>>> Listo.</pre><div id="feedback" class="feedback" role="status" hidden></div><div class="buttons"><button id="prev">← Anterior</button><button id="next">Siguiente →</button><button id="general" hidden>Volver a práctica general</button></div></article><aside class="panel side"><h3>Mapa de retos</h3><small id="maplabel"></small><div class="grid" id="grid"></div><div class="legend">🟢 Dominado · 🔴 Repaso pendiente<br>⚪ Pendiente · 🟣 Borde: reto actual</div><p id="roundmsg" class="muted"></p><button id="round" class="primary">Iniciar repaso</button></aside></section>
 <section id="learn" hidden class="panel"><h2>Un menú con caminos diferentes</h2><p>Piensa en el menú de una aplicación: cada opción conduce a una acción diferente. match permite seleccionar un valor, case define cada coincidencia y case _ cubre lo que no se reconoció. Requiere Python 3.10 o superior.</p><div class="cards" id="concepts"></div><h2 style="margin-top:26px">Simulador de coincidencias</h2><p>Elige una entrada numérica o de texto. Observa el código generado y ejecuta Python para descubrir qué bloque se selecciona.</p><div class="sim"><label>Tipo de entrada<select id="matchMode"><option value="number">Número: menú</option><option value="text">Texto: estado</option></select></label><label>Valor<select id="matchValue"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="9">9 (otro)</option></select></label><button id="simulate" class="primary">Ejecutar en Python</button></div><pre id="simexpr" class="code"></pre><div id="simresult" class="result" role="status" style="white-space:pre-wrap">—</div><p id="simnote"></p><h3 style="margin-top:24px">Errores habituales</h3><p>Escribe dos puntos tras match y cada case. Mantén la indentación. Pon las cadenas entre comillas, y ubica case _ al final. No necesitas break: se ejecuta el primer caso que coincide. En los retos usa match; las demás decisiones y cálculos quedan a tu criterio.</p><p><a href="https://platzi.com/cursos/fundamentos-python/sentencia-match-en-python-3-10-para-cont/" target="_blank" rel="noopener">Clase original de Platzi ↗</a></p></section>
 <section id="review" hidden class="panel"><h2>Ejercicios para repasar</h2><p id="locktext"></p><button id="reviewstart" class="primary">Comenzar / continuar repaso</button><div id="reviewlist"></div></section><footer>MatchLab · Tu progreso vive en este navegador. Python real mediante Pyodide; la primera carga necesita conexión a internet.</footer></main>
 <script>
@@ -70,7 +70,71 @@ function navigate(i){if(busy||!ids().includes(i))return;state.i=i;render();}
 function beginReview(){if(busy||!complete()||!pending().length)return;const ongoing=state.round.some(i=>!state.items[i].roundDone);if(!ongoing){state.round=pending();state.roundNo++;for(const i of state.round){state.items[i].review=attempt(i);state.items[i].roundDone=false;}}state.mode="review";state.i=state.round.find(i=>!state.items[i].roundDone)??state.round[0];state.tab="practice";render();}
 function general(){if(busy)return;state.mode="first";state.tab="practice";render();}
 $("answer").addEventListener("input",()=>{att().answer=$("answer").value;highlight();save();});$("answer").addEventListener("scroll",highlight);
-$("answer").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();validate();}else if(e.key==="Tab"&&!e.shiftKey&&!$("answer").readOnly){e.preventDefault();const a=$("answer");a.setRangeText("    ",a.selectionStart,a.selectionEnd,"end");a.dispatchEvent(new Event("input"));}});
+// Autoindentation: preserve the current line's indentation and open Python suites.
+function pythonLineForIndent(line){
+    let out="",quote=null,escaped=false;
+    for(const ch of line){
+        if(quote){
+            if(escaped){escaped=false;continue;}
+            if(ch==="\\"){escaped=true;continue;}
+            if(ch===quote){quote=null;out+="S";}
+            continue;
+        }
+        if(ch==="#")break;
+        if(ch==="'"||ch==='"'){quote=ch;out+="S";continue;}
+        out+=ch;
+    }
+    return out.trimEnd();
+}
+function pythonIndentAt(value,pos){
+    const start=value.lastIndexOf("\n",pos-1)+1;
+    const line=value.slice(start,pos);
+    const base=(line.match(/^[ \t]*/)||[""])[0];
+    const significant=pythonLineForIndent(line).trim();
+    const opensSuite=/^(?:(?:async\s+)?(?:def|for|with)|if|elif|else|while|class|try|except|finally|match|case)\b/.test(significant)&&significant.endsWith(":");
+    return base+(opensSuite?"    ":"");
+}
+function editAnswer(a,text,start,end,selection="end"){
+    a.setRangeText(text,start,end,selection);
+    a.dispatchEvent(new Event("input"));
+}
+function insertPythonNewline(a){
+    const start=a.selectionStart,end=a.selectionEnd;
+    const indent=pythonIndentAt(a.value,start);
+    editAnswer(a,"\n"+indent,start,end);
+}
+function shiftPythonIndent(a,back){
+    const v=a.value,s=a.selectionStart,e=a.selectionEnd;
+    const lineStart=v.lastIndexOf("\n",s-1)+1;
+    if(s===e){
+        if(!back){editAnswer(a,"    ",s,e);return true;}
+        const leading=(v.slice(lineStart).match(/^[ \t]*/)||[""])[0];
+        if(!leading)return false;
+        const n=leading[0]==="\t"?1:Math.min(4,(leading.match(/^ +/)||[""])[0].length);
+        if(!n)return false;
+        a.setRangeText("",lineStart,lineStart+n,"preserve");
+        a.dispatchEvent(new Event("input"));return true;
+    }
+    const last=e>s&&v[e-1]==="\n"?e-1:e;
+    const next=v.indexOf("\n",last),lineEnd=next<0?v.length:next;
+    const lines=v.slice(lineStart,lineEnd).split("\n");
+    const changed=lines.map(line=>back?line.replace(/^(?: {1,4}|\t)/,""):"    "+line).join("\n");
+    if(changed===lines.join("\n"))return false;
+    editAnswer(a,changed,lineStart,lineEnd,"select");return true;
+}
+$("answer").addEventListener("keydown",e=>{
+    const a=$("answer");
+    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();validate();return;}
+    if(a.readOnly||e.isComposing)return;
+    if(e.key==="Enter"&&!e.altKey){e.preventDefault();insertPythonNewline(a);}
+    else if(e.key==="Tab"){if(shiftPythonIndent(a,e.shiftKey))e.preventDefault();}
+    else if(e.key==="Backspace"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&a.selectionStart===a.selectionEnd){
+        const s=a.selectionStart,lineStart=a.value.lastIndexOf("\n",s-1)+1,prefix=a.value.slice(lineStart,s);
+        if(prefix&&/^ +$/.test(prefix)){const n=prefix.length%4||4;e.preventDefault();editAnswer(a,"",s-n,s);}
+    }
+});
+// Mobile keyboards may emit a beforeinput line-break without a keydown.
+$("answer").addEventListener("beforeinput",e=>{if(!$("answer").readOnly&&!e.isComposing&&e.cancelable&&(e.inputType==="insertLineBreak"||e.inputType==="insertParagraph")){e.preventDefault();insertPythonNewline($("answer"));}});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(!busy)showTab(b.dataset.tab);});
 $("prev").onclick=()=>navigate(ids()[ids().indexOf(state.i)-1]);$("next").onclick=()=>navigate(ids()[ids().indexOf(state.i)+1]);$("general").onclick=general;$("round").onclick=beginReview;$("reviewstart").onclick=beginReview;
 $("hint").onclick=()=>{att().hints=Math.min(att().hints+1,ex[state.i].hints.length);render();};
