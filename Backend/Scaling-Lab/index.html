@@ -22,6 +22,16 @@ pre.syntax-code{color:#d6deeb;background:#0b111d;font-family:ui-monospace,SFMono
 
 /* Scaling Lab practice */
 :root{--practice-muted:#b2bfd2}.practice-legend{color:var(--muted,var(--practice-muted))}.practice-layout textarea{width:100%;min-width:0;border:1px solid #384b65;border-radius:9px;background:#0c1423;color:#f3f5fc}.practice-layout .pill{display:inline-flex;border:1px solid #39665e;background:#183c37;color:#a7f3dc;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:750}.practice-layout pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.practice-layout #practiceResult{margin:8px 0}.practice-layout .tok-keyword{font-weight:400}.practice-layout details{margin:12px 0}.practice-layout details summary{color:#7dd3fc}.practice-nav{min-width:0} .practice-layout #challengeHelp{white-space:pre-line}
+
+/* Keep live editor glyph geometry identical to its native input. */
+.practice-layout .live-editor .editor-mirror{overflow:hidden;white-space:pre;overflow-wrap:normal;word-break:normal;margin:0;padding:10px;border:0;background:#0c1423;font-weight:400;font-style:normal}
+.practice-layout .live-editor .editor-mirror span{font-weight:inherit;font-style:inherit}
+.practice-layout .live-editor #practiceInput{font-weight:400;font-style:normal;white-space:pre;overflow-wrap:normal;word-break:normal}
+.practice-layout .rules-code{color:#d6deeb;line-height:1.8}
+.practice-layout .rules-code .tok-keyword{color:#d0a5ff;font-weight:700}
+.practice-layout .rules-code .tok-key{color:#7dd3fc;font-weight:600}
+.practice-layout .rules-code .tok-number{color:#f6bc80}
+.practice-layout .rules-code .tok-operator{color:#7dd3fc}
 </style></head><body>
 <header><a href="https://duvancalderon.github.io/Demos/">← Learning Studio</a><span class="eyebrow">BACKEND / CLASE 14</span></header><main>
 <section class="hero"><div><span class="eyebrow">INFRASTRUCTURE SIMULATOR · APRENDE HACIENDO</span><h1>Scaling <span>Lab</span></h1><p>Tu tienda pasa de unos pocos pedidos a cientos de solicitudes por segundo. ¿Compras un servidor más potente o agregas servidores? Construye tu infraestructura y comprueba qué ocurre bajo presión.</p><div class="row"><button class="primary" data-go="concepts">Explorar conceptos →</button><button data-go="capacity">Entrar al centro de control</button></div></div><div class="panel"><div class="three"><div class="stat"><b id="points">0</b><small>Puntos</small></div><div class="stat"><b id="done">0/15</b><small>Retos</small></div><div class="stat"><b id="runs">0</b><small>Experimentos</small></div></div><p>Primera vuelta de retos</p><progress id="progress" max="15" value="0" aria-label="Retos resueltos"></progress><div class="row"><button id="resetAll">Reiniciar todo</button></div><small id="storageMsg">Progreso guardado localmente. Costos y capacidades ficticios.</small></div></section>
@@ -55,7 +65,7 @@ function defer(p,i){const a=attempt(p,i);if(!a.errors&&!a.solutions)return false
 function beginRound(p){if(!unlocked(p))return false;if(p.round&&!p.round.ids.every(i=>p.round.attempts[i].complete)){p.mode="review";return true}const ids=queue(p);if(!ids.length)return false;p.round={ids,current:ids[0],attempts:Object.fromEntries(ids.map(i=>[i,newAttempt()]))};p.roundNo++;p.mode="review";return true}
 
 function syntaxTokens(source){
-  const tokens=[], pattern=/(\/\/[^\n]*|--[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\[\s\S]|[^"\\])*"|'(?:''|\\[\s\S]|[^'\\])*')|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_$][\w$]*)|([{}\[\](),;.:])|([<>!=+\-*\/%?]+)|(\s+)|([\s\S])/g;
+  const tokens=[], pattern=/(\/\/[^\n]*|--[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\[\s\S]|[^"\\\r\n])*(?:"|$|(?=\r?\n))|'(?:''|\\[\s\S]|[^'\\\r\n])*(?:'|$|(?=\r?\n)))|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_$][\w$]*)|([{}\[\](),;.:])|([<>!=+\-*\/%?]+)|(\s+)|([\s\S])/g;
   const keywords=new Set("SELECT FROM WHERE JOIN INNER LEFT RIGHT FULL OUTER ON AS ORDER BY ASC DESC LIMIT OFFSET GROUP HAVING DISTINCT INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE ALTER DROP PRIMARY FOREIGN KEY REFERENCES NOT NULL AND OR IN IS LIKE BETWEEN COMMIT ROLLBACK BEGIN TRANSACTION DEFAULT RETURNING UNION ALL GET POST PUT PATCH SQL".split(" "));
   const literals=new Set(["true","false","null","undefined"]);
   for(const m of source.matchAll(pattern)){
@@ -80,6 +90,24 @@ function paintCode(el,value){
     if(!kind){fragment.append(document.createTextNode(part));continue}
     const span=document.createElement("span");span.className="tok-"+kind;span.textContent=part;fragment.append(span);
   }
+  el.replaceChildren(fragment);
+}
+
+
+function paintRules(el,source){
+  el.classList.add("syntax-code","rules-code");
+  const fragment=document.createDocumentFragment();
+  function append(value,kind){if(!kind){fragment.append(document.createTextNode(value));return}const span=document.createElement("span");span.className="tok-"+kind;span.textContent=value;fragment.append(span)}
+  source.split("\n").forEach((line,i)=>{
+    if(i)append("\n");
+    const heading=line.match(/^(PERFILES DE SERVIDOR|Costo arquitectura:|Capacidad efectiva:|Round robin:|Elasticidad:)/);
+    const body=heading?line.slice(heading[0].length):line;
+    if(heading)append(heading[0],"keyword");
+    for(const token of syntaxTokens(body)){
+      const kind=/^(S|M|L|XL|BD|A|B|C)$/.test(token.value)?"key":token.kind;
+      append(token.value,kind);
+    }
+  });
   el.replaceChildren(fragment);
 }
 
@@ -163,7 +191,7 @@ const modelRules="PERFILES DE SERVIDOR (capacidad req/s, créditos/h)\nS = 60, 2
 function renderNav(){const i=currentExercise(),ids=sequence(),p=progress,a=attempt(p,i),pending=queue(p),complete=p.first.filter(x=>x.complete).length,mastered=p.first.filter((x,j)=>x.complete&&!p.pending[j]).length;set("practiceStats","Primera vuelta: "+complete+"/"+tasks.length+" · Dominados: "+mastered+" · Para repasar: "+pending.length);set("reviewCount",pending.length);const grid=$("exerciseGrid");grid.replaceChildren();for(const j of ids){const b=document.createElement("button"),status=p.pending[j]?"pending-review":p.first[j].complete?"done":"";b.className=status+(j===i?" current":"");b.textContent=j+1;b.setAttribute("aria-label","Ejercicio "+(j+1)+": "+(p.pending[j]?"repaso pendiente":p.first[j].complete?"correcto":"pendiente"));if(j===i)b.setAttribute("aria-current","step");b.onclick=()=>goExercise(j);grid.append(b)}const list=$("reviewList");list.replaceChildren();for(const j of pending){const item=document.createElement("div"),name=document.createElement("strong"),stats=document.createElement("small");item.className="review-item";name.textContent=(j+1)+". "+tasks[j].title;stats.textContent="Errores: "+p.errors[j]+" · Soluciones consultadas: "+p.solutions[j];item.append(name,stats);list.append(item)}if(!pending.length){const empty=document.createElement("small");empty.textContent="Sin ejercicios pendientes de repaso.";list.append(empty)}const active=p.round&&!p.round.ids.every(j=>p.round.attempts[j].complete);const allowed=unlocked(p);set("reviewStatus",!allowed?"🔒 Bloqueado hasta terminar los "+tasks.length+" ejercicios de la primera vuelta. Puedes consultar la lista.":active?"Ronda "+p.roundNo+": "+p.round.ids.filter(j=>p.round.attempts[j].complete).length+"/"+p.round.ids.length+" finalizados.":pending.length?"Repaso disponible. Solo se incluyen los ejercicios pendientes.":"Todos los ejercicios están dominados.");$("startReview").disabled=!allowed||(!pending.length&&!active)||(p.mode==="review"&&active);set("startReview",active?"Continuar ronda "+p.roundNo:p.roundNo?"Iniciar siguiente ronda":"Iniciar repaso");$("backPractice").hidden=p.mode!=="review";$("prev").disabled=ids.indexOf(i)===0;$("next").disabled=ids.indexOf(i)===ids.length-1;set("qCount","Ejercicio "+(i+1)+" / "+tasks.length);set("practiceMode",p.mode==="review"?"Repaso · ronda "+p.roundNo:"Primera vuelta");set("attemptStats","En esta vuelta: "+a.errors+" errores · "+a.hints+" pistas · "+a.solutions+" consultas de solución"+(a.complete?" · Finalizado":""));$("defer").disabled=a.complete||(!a.errors&&!a.solutions);$("check").disabled=p.mode==="review"&&a.complete;$("solution").disabled=p.mode==="review"&&a.complete;$("hint").disabled=p.mode==="review"&&a.complete;save()}
 
 
-function renderPractice(){const i=currentExercise(),a=attempt(progress,i),q=tasks[i];set("question",q.title);set("challengeHelp",q.prompt+"\n\nFormato de respuesta: "+q.format);set("practiceLabel","Tu respuesta · "+q.type);$("practiceInput").value=a.draft;$("practiceInput").readOnly=progress.mode==="review"&&a.complete;refreshPracticeHighlight();set("practiceSchema",modelRules);$("hintBox").hidden=!a.showHint;set("hintBox",q.hint);$("solutionBox").hidden=!a.showSolution;paintCode($("solutionText"),JSON.stringify(q.answer,null,2));notice("feedback",a.feedback||(a.complete?"Ejercicio finalizado.":"Escribe tu respuesta y comprueba."),a.kind);$("practiceResult").replaceChildren();if(a.output){const pre=document.createElement("pre");paintCode(pre,JSON.stringify(a.output,null,2));$("practiceResult").append(pre)}renderNav()}
+function renderPractice(){const i=currentExercise(),a=attempt(progress,i),q=tasks[i];set("question",q.title);set("challengeHelp",q.prompt+"\n\nFormato de respuesta: "+q.format);set("practiceLabel","Tu respuesta · "+q.type);$("practiceInput").value=a.draft;$("practiceInput").readOnly=progress.mode==="review"&&a.complete;refreshPracticeHighlight();paintRules($("practiceSchema"),modelRules);$("hintBox").hidden=!a.showHint;set("hintBox",q.hint);$("solutionBox").hidden=!a.showSolution;paintCode($("solutionText"),JSON.stringify(q.answer,null,2));notice("feedback",a.feedback||(a.complete?"Ejercicio finalizado.":"Escribe tu respuesta y comprueba."),a.kind);$("practiceResult").replaceChildren();if(a.output){const pre=document.createElement("pre");paintCode(pre,JSON.stringify(a.output,null,2));$("practiceResult").append(pre)}renderNav()}
 function goExercise(i){if(!sequence().includes(i))return;if(progress.mode==="review")progress.round.current=i;else progress.current=i;renderPractice()}
 $("practiceInput").addEventListener("input",()=>{const a=attempt(progress,currentExercise());a.draft=$("practiceInput").value;save()});
 $("practiceInput").addEventListener("keydown",e=>{const el=e.currentTarget;if(el.readOnly||e.isComposing)return;if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();el.setRangeText("  ",el.selectionStart,el.selectionEnd,"end");el.dispatchEvent(new Event("input"))}else if(e.key==="Enter"){const start=el.selectionStart,line=el.value.slice(0,start).split("\n").pop(),indent=line.match(/^\s*/)[0]+(/[{\[]\s*$/.test(line)?"  ":"");e.preventDefault();el.setRangeText("\n"+indent,start,el.selectionEnd,"end");el.dispatchEvent(new Event("input"))}});
