@@ -30,7 +30,7 @@ pre.code,pre.console{color-scheme:dark;background:#0f0f10;border-color:#3a3a3d;c
 :root{--bg:#f7f5fb;--panel:#fffefe;--line:#ded7ec;--text:#342d43;--muted:#71667f;--accent:#6b4eab;--green:#286746;--red:#a1384d}body{background:radial-gradient(ellipse at top right,#e8dff8,transparent 56%),var(--bg)}.stat strong{color:#6b4eab}.bar{background:#e9e1f4}.bar div{background:linear-gradient(90deg,#9674cb,#c7b0eb)}button,select{background:#f0ebf8;border-color:#d8cce9}button:hover:not(:disabled){background:#e8dff6;border-color:#aa92d0}button.primary{background:#d9c7f2;color:#49316e;border-color:#bba1e1}button.active{background:#e5d9f5;border-color:#aa92d0;color:#553784}.pill{background:#eee6f8;color:#65468e;border-color:#d8c7ed}.mini{background:#faf7fd;border-color:var(--line)}.expected-shell{background:#f1ebf8}.expected-output{color:#65468e}.sound-toggle[aria-pressed="true"]{color:#65468e;border-color:#bba1e1}.feedback{background:#f1ebf8}.sim input{background:#fffefe;border-color:#d8cce9}</style></head><body>
 <header><a href="../../../">← Learning Studio</a><span class="pill">PYTHON · CLASE 20</span><div class="header-tools"><span id="runtime" role="status" class="muted">Motor Python: se carga al ejecutar</span><button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="Silenciar efectos de sonido">🔊 Sonido: ON</button></div></header>
 <main><section class="hero"><div class="eyebrow">Laboratorio interactivo / 020</div><h1>WhileLab<span style="color:var(--accent)">.</span></h1><p class="muted">Bucles while en Python: condiciones, break, continue y else. Escribe, ejecuta, depura y vuelve a practicar tus errores.</p><div class="stats"><div class="stat"><small>Primera vuelta</small><strong id="progress">0/8</strong></div><div class="stat"><small>Dominados</small><strong id="mastered">0</strong></div><div class="stat"><small>Para repasar</small><strong id="pending">0</strong></div><div class="stat"><small>Puntos</small><strong id="score">0</strong></div></div><div class="bar" role="progressbar" aria-label="Primera vuelta" aria-valuemin="0" aria-valuemax="8"><div id="bar"></div></div><nav aria-label="Secciones"><button data-tab="practice" class="active">⌨ Práctica</button><button data-tab="learn">Conceptos y simulador</button><button data-tab="review">Ejercicios para repasar</button><button id="reset">Reiniciar progreso</button></nav><small id="storage"></small></section>
-<section id="practice" class="layout"><article class="panel"><div class="eyebrow" id="mode"></div><p><span class="pill" id="kind"></span></p><h2 id="title"></h2><p id="prompt"></p><p id="requirements" class="muted example-note"></p><h3 class="example-heading">Ejemplo de entrada (input)</h3><p class="muted example-note">Estas variables ya existen. Escribe únicamente tu solución en main.py. Resuelve los retos con while. Algunos comprueban también break, continue o else del bucle; las demás decisiones quedan a tu criterio. La validación probará otros valores.</p><div id="givenWrap" class="given-shell" hidden><div class="given-toolbar"><span class="given-file" id="givenFile">variables.py</span><span class="given-readonly">Solo lectura</span></div><pre id="given" class="given-code" aria-label="Código Python de referencia"></pre></div><div class="expected-shell"><h3>Salida esperada (output)</h3><pre id="expected" class="expected-output"></pre></div><div class="toolbar"><span id="filename">main.py</span><span>Enter: autoindentación · Tab / Shift + Tab · Ctrl + Enter: validar</span></div><div class="editor"><pre id="highlight" aria-hidden="true"></pre><textarea id="answer" aria-label="Editor de respuesta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div><div class="buttons"><button id="run">▶ Ejecutar</button><button id="check" class="primary">Validar respuesta</button><button id="hint">Pista</button><button id="solution">Mostrar solución</button><button id="fresh">Nuevo intento</button><button id="finish" hidden>Completar con solución</button></div><small id="attempts"></small><div id="help" hidden class="feedback"></div><div id="sol" hidden><h3>Solución explicada</h3><pre id="solcode" class="code"></pre><p id="explain"></p></div><h3 style="margin-top:18px">Terminal / salida</h3><pre id="output" class="console" aria-live="polite">>>> Listo.</pre><div id="feedback" class="feedback" role="status" hidden></div><div class="buttons"><button id="prev">← Anterior</button><button id="next">Siguiente →</button><button id="general" hidden>Volver a práctica general</button></div></article><aside class="panel side"><h3>Mapa de retos</h3><small id="maplabel"></small><div class="grid" id="grid"></div><div class="legend">🟢 Dominado · 🔴 Repaso pendiente<br>⚪ Pendiente · 🟣 Borde: reto actual</div><p id="roundmsg" class="muted"></p><button id="round" class="primary">Iniciar repaso</button></aside></section>
+<section id="practice" class="layout"><article class="panel"><div class="eyebrow" id="mode"></div><p><span class="pill" id="kind"></span></p><h2 id="title"></h2><p id="prompt"></p><p id="requirements" class="muted example-note"></p><h3 class="example-heading">Ejemplo de entrada (input)</h3><p class="muted example-note">Estas variables ya existen. Escribe únicamente tu solución en main.py. Resuelve los retos con while. Algunos comprueban también break, continue o else del bucle; las demás decisiones quedan a tu criterio. La validación probará otros valores.</p><div id="givenWrap" class="given-shell" hidden><div class="given-toolbar"><span class="given-file" id="givenFile">variables.py</span><span class="given-readonly">Solo lectura</span></div><pre id="given" class="given-code" aria-label="Código Python de referencia"></pre></div><div class="expected-shell"><h3>Salida esperada (output)</h3><pre id="expected" class="expected-output"></pre></div><div class="toolbar"><span id="filename">main.py</span><span>Enter: autoindentación · Tab: completar variables / indentar · Shift + Tab: desindentar · Ctrl + Enter: validar</span></div><div class="editor"><pre id="highlight" aria-hidden="true"></pre><textarea id="answer" aria-label="Editor de respuesta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div><div class="buttons"><button id="run">▶ Ejecutar</button><button id="check" class="primary">Validar respuesta</button><button id="hint">Pista</button><button id="solution">Mostrar solución</button><button id="fresh">Nuevo intento</button><button id="finish" hidden>Completar con solución</button></div><small id="attempts"></small><div id="help" hidden class="feedback"></div><div id="sol" hidden><h3>Solución explicada</h3><pre id="solcode" class="code"></pre><p id="explain"></p></div><h3 style="margin-top:18px">Terminal / salida</h3><pre id="output" class="console" aria-live="polite">>>> Listo.</pre><div id="feedback" class="feedback" role="status" hidden></div><div class="buttons"><button id="prev">← Anterior</button><button id="next">Siguiente →</button><button id="general" hidden>Volver a práctica general</button></div></article><aside class="panel side"><h3>Mapa de retos</h3><small id="maplabel"></small><div class="grid" id="grid"></div><div class="legend">🟢 Dominado · 🔴 Repaso pendiente<br>⚪ Pendiente · 🟣 Borde: reto actual</div><p id="roundmsg" class="muted"></p><button id="round" class="primary">Iniciar repaso</button></aside></section>
 <section id="learn" hidden class="panel"><h2>Repetir hasta que cambie el estado</h2><p>Imagina una máquina que fabrica productos mientras no alcance un límite. Antes de cada vuelta comprueba su condición. Cada vuelta debe avanzar hacia el final; si no cambia el estado, puede quedarse repitiendo indefinidamente.</p><div class="cards" id="concepts"></div><h2 style="margin-top:26px">Simulador de flujo while</h2><p>Modifica el límite y el número especial. Elige si quieres recorrer normalmente, interrumpir o saltar una vuelta. El código real muestra el resultado y si se ejecutó else.</p><div class="sim"><label>Límite<input id="loopLimit" type="number" min="0" max="20" step="1" value="6"></label><label>Número especial<input id="loopTarget" type="number" min="0" max="21" step="1" value="3"></label><label>Modo<select id="loopMode"><option value="normal">Normal</option><option value="break">Interrumpir (break)</option><option value="continue">Saltar (continue)</option></select></label><button id="simulate" class="primary">Ejecutar en Python</button></div><pre id="simexpr" class="code"></pre><div id="simresult" class="result" role="status" style="white-space:pre-wrap">—</div><p id="simnote"></p><h3 style="margin-top:24px">Errores habituales</h3><p>Comprueba los límites inclusivos y exclusivos. Si utilizas continue, asegúrate de que el contador avanza antes de saltar. Un break evita la ejecución del else del bucle. No confundas while con if: while vuelve a evaluar la condición.</p><p><a href="https://platzi.com/cursos/fundamentos-python/bucles-while-en-python-condiciones-break/" target="_blank" rel="noopener">Clase original de Platzi ↗</a></p></section>
 <section id="review" hidden class="panel"><h2>Ejercicios para repasar</h2><p id="locktext"></p><button id="reviewstart" class="primary">Comenzar / continuar repaso</button><div id="reviewlist"></div></section><footer>WhileLab · Tu progreso vive en este navegador. Python real mediante Pyodide; la primera carga necesita conexión a internet.</footer></main>
 <script>
@@ -104,6 +104,48 @@ function insertPythonNewline(a){
     const indent=pythonIndentAt(a.value,start);
     editAnswer(a,"\n"+indent,start,end);
 }
+let tabCompletion=null;
+function givenVariableNames(exercise){
+    if(exercise.kind!=="code")return [];
+    const sample=exercise.tests[0][0];
+    return [...new Set([...sample.matchAll(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)/gm)].map(m=>m[1]))].sort();
+}
+function completeGivenVariable(a,exercise=ex[state.i],exerciseIndex=state.i){
+    const v=a.value,pos=a.selectionStart;
+    if(pos!==a.selectionEnd){tabCompletion=null;return false;}
+    const previous=tabCompletion;
+    if(previous&&previous.exerciseIndex===exerciseIndex&&previous.value===v&&previous.pos===pos&&previous.matches.length>1){
+        const index=(previous.index+1)%previous.matches.length;
+        const name=previous.matches[index];
+        editAnswer(a,name,previous.start,pos);
+        tabCompletion={...previous,index,value:a.value,pos:a.selectionStart};
+        return true;
+    }
+    tabCompletion=null;
+    const line=v.slice(v.lastIndexOf("\n",pos-1)+1,pos);
+    let quote=null,escaped=false;
+    for(const ch of line){
+        if(quote){
+            if(escaped){escaped=false;continue;}
+            if(ch==="\\"){escaped=true;continue;}
+            if(ch===quote)quote=null;
+        }else if(ch==="#"){return false;}
+        else if(ch==="'"||ch==='"'){quote=ch;}
+    }
+    if(quote)return false;
+    const token=line.match(/[A-Za-z0-9_]+$/);
+    if(!token||! /^[A-Za-z_]/.test(token[0]))return false;
+    const prefix=token[0],start=pos-prefix.length;
+    if(v[start-1]===".")return false;
+    const suffix=(v.slice(pos).match(/^[A-Za-z0-9_]*/)||[""])[0];
+    const full=prefix+suffix;
+    const matches=givenVariableNames(exercise).filter(name=>name.startsWith(prefix));
+    if(!matches.length||matches.length===1&&matches[0]===full)return false;
+    if(matches.includes(full)&&!suffix)return false;
+    editAnswer(a,matches[0],start,pos+suffix.length);
+    tabCompletion={exerciseIndex,matches,index:0,start,value:a.value,pos:a.selectionStart};
+    return true;
+}
 function shiftPythonIndent(a,back){
     const v=a.value,s=a.selectionStart,e=a.selectionEnd;
     const lineStart=v.lastIndexOf("\n",s-1)+1;
@@ -128,7 +170,11 @@ $("answer").addEventListener("keydown",e=>{
     if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();validate();return;}
     if(a.readOnly||e.isComposing)return;
     if(e.key==="Enter"&&!e.altKey){e.preventDefault();insertPythonNewline(a);}
-    else if(e.key==="Tab"){if(shiftPythonIndent(a,e.shiftKey))e.preventDefault();}
+    else if(e.key==="Tab"){
+        if(!e.shiftKey&&completeGivenVariable(a)){e.preventDefault();return;}
+        tabCompletion=null;
+        if(shiftPythonIndent(a,e.shiftKey))e.preventDefault();
+    }
     else if(e.key==="Backspace"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&a.selectionStart===a.selectionEnd){
         const s=a.selectionStart,lineStart=a.value.lastIndexOf("\n",s-1)+1,prefix=a.value.slice(lineStart,s);
         if(prefix&&/^ +$/.test(prefix)){const n=prefix.length%4||4;e.preventDefault();editAnswer(a,"",s-n,s);}
