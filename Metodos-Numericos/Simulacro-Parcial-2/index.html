@@ -72,15 +72,16 @@ const orderDefinitions={
  },
  2:{
   labels:[
-   'Definir I(f)=∫₀² f(x) dx y Q(f)=(1/2)[f(0)+3f(4/3)]. Comparar ambas para 1, x, x², x³ en orden creciente hasta el primer fallo.',
-   'Comenzar por el grado 0: f(x)=1. I=2 y Q=(1/2)[1+3(1)]=2. Coinciden; continuar.',
-   'Tras comprobar el grado 0, probar f(x)=x (grado 1). I=2 y Q=(1/2)[0+3(4/3)]=2. Coinciden; continuar.',
-   'Tras comprobar el grado 1, probar f(x)=x² (grado 2). I=8/3 y Q=(1/2)[0²+3(4/3)²]=8/3. Coinciden; continuar.',
-   'Tras comprobar el grado 2, probar f(x)=x³ (grado 3). I=4 y Q=(1/2)[0³+3(4/3)³]=32/9. No coinciden; detenerse.',
-   'Concluir: el primer grado que falla es 3; por linealidad, todos los polinomios de grado ≤2 se integran exactamente. Grado de precisión = 3−1=2 (opción b).'
+   'Identificar la integral exacta I(f)=∫₀² f(x) dx y la cuadratura Q(f)=(1/2)[f(0)+3f(4/3)]. Los nodos son 0 y 4/3; sus pesos efectivos son 1/2 y 3/2.',
+   'Establecer el criterio de precisión: comprobar I(f)=Q(f) para f(x)=1,x,x²,x³,… en orden creciente. Si el primer fallo ocurre en el grado k, la precisión es k−1, pues ambas operaciones son lineales.',
+   'Probar grado 0 con f(x)=1: I=[x]₀²=2−0=2. Como f(0)=f(4/3)=1, Q=(1/2)[1+3(1)]=4/2=2. Son iguales, continuar.',
+   'Tras comprobar grado 0, probar f(x)=x: I=[x²/2]₀²=4/2−0=2. Como f(0)=0 y f(4/3)=4/3, Q=(1/2)[0+3(4/3)]=4/2=2. Son iguales, continuar.',
+   'Tras comprobar grado 1, probar f(x)=x²: I=[x³/3]₀²=8/3−0=8/3. Como f(0)=0 y f(4/3)=16/9, Q=(1/2)[0+3(16/9)]=(1/2)(16/3)=8/3. Son iguales, continuar.',
+   'Tras comprobar grado 2, probar f(x)=x³: I=[x⁴/4]₀²=16/4=4. Como f(0)=0 y f(4/3)=64/27, Q=(1/2)[0+3(64/27)]=(1/2)(64/9)=32/9. Como 4=36/9≠32/9, hay un fallo; detenerse.',
+   'Concluir: el primer grado que falla es 3. Por linealidad, toda combinación de 1, x y x² se integra exactamente, pero x³ es un contraejemplo para grado 3. Grado de precisión=3−1=2 (opción b).'
   ],
-  permutation:[4,6,2,5,1,3],
-  hints:['Comienza con la función constante y aumenta el exponente de uno en uno.','El grado de precisión es el último grado consecutivo exacto, no el primero que falla.']
+  permutation:[5,2,7,3,1,6,4],
+  hints:['Separa la integral exacta de la fórmula aproximada. Empieza con la función constante y aumenta el exponente de uno en uno.','En cada prueba, calcula la antiderivada y evalúa la función en los dos nodos. La precisión es el último grado consecutivo exacto, no el primero que falla.']
  },
  3:{
   labels:[
@@ -99,7 +100,7 @@ const orderDefinitions={
  }
 };
 for(const [index,def] of Object.entries(orderDefinitions)){
- const q=Q[Number(index)];q.originalFields=q.fields;q.order=true;if(Number(index)===1)q.dragOrder=true;
+ const q=Q[Number(index)];q.originalFields=q.fields;q.order=true;if([1,2].includes(Number(index)))q.dragOrder=true;
  q.fields=def.permutation.map(value=>({type:'order',value,tol:0,label:def.labels[value-1]}));q.hints=def.hints;
 }
 // Render only authored strings; student responses remain plain text in inputs and tutor prompts.
@@ -154,20 +155,27 @@ function additionalOrderStepView(index,rank){
  }
  const pow=(base,k)=>k===0?mn('1'):k===1?base:sup(row(base),mn(String(k)));
  const rule=frac('1','2')+br(tokens('f(0)+3f')+par(frac('4','3')));
- if(rank===1)return 'Definir la integral exacta y la cuadratura. Compararlas para potencias consecutivas, desde el grado cero hasta el primer fallo.'+block(tokens('I(f)=')+integ('0','2',tokens('f(x) dx')))+block(tokens('Q(f)=')+rule);
- if(rank===6)return 'El primer grado que falla es 3. Como ambas operaciones son lineales y los grados anteriores son exactos, la precisión es el último grado consecutivo exacto.'+block(tokens('3−1=2'))+'<p>Grado de precisión: 2 (opción b).</p>';
- const k=rank-2;
- const exact=['2','2','8/3','4'][k],approx=['2','2','8/3','32/9'][k];
- const number=v=>v.includes('/')?frac(...v.split('/')):tokens(v);
- const prefix=['Comenzar por la función constante (grado 0).','Tras comprobar el grado 0, probar el grado 1.','Tras comprobar el grado 1, probar el grado 2.','Tras comprobar el grado 2, probar el grado 3.'][k];
- const antiderivative=k===0?mi('x'):fraction(pow(mi('x'),k+1),mn(String(k+1)));
- const bounds='<msubsup>'+row(br(antiderivative))+mn('0')+mn('2')+'</msubsup>';
- const integrand=pow(mi('x'),k);
- const exactLine=tokens('I=')+integ('0','2',integrand+tokens('dx'))+mo('=')+bounds+mo('=')+number(exact);
- const zero=pow(mn('0'),k),point=pow(par(frac('4','3')),k);
- const qLine=tokens('Q=')+frac('1','2')+br(zero+tokens('+3')+par(point))+mo('=')+number(approx);
- return prefix+block(tokens('f(x)=')+integrand)+block(exactLine)+block(qLine)+(k===3?'<p>'+eq('I≠Q')+'. No coinciden; detener las pruebas.</p>':'<p>'+eq('I=Q')+'. Coinciden; continuar con el siguiente grado.</p>');
+ const bounded=(expr)=>'<msubsup>'+row(br(expr))+mn('0')+mn('2')+'</msubsup>';
+ const val=(v)=>v.includes('/')?frac(...v.split('/')):tokens(v);
+ if(rank===1)return '<strong>Identificar las dos expresiones que se van a comparar.</strong><p>La integral I representa el valor exacto; la cuadratura Q calcula una aproximación usando únicamente dos valores de la función.</p>'+block(tokens('I(f)=')+integ('0','2',tokens('f(x) dx')))+block(tokens('Q(f)=')+rule)+block(tokens('x₀=0, x₁=')+frac('4','3'))+'<p>Los nodos son los puntos donde evaluamos f. Los pesos efectivos son '+inline(frac('1','2'))+' y '+inline(frac('3','2'))+', respectivamente: el factor exterior multiplica ambos términos.</p>';
+ if(rank===2)return '<strong>Establecer cómo se determina el grado de precisión.</strong><p>Una cuadratura tiene grado de precisión m si integra exactamente todos los polinomios de grado menor o igual que m, pero falla para alguno de grado m+1. Como tanto la integral como la cuadratura son lineales, basta comprobar los monomios consecutivos.</p>'+block(tokens('f(x)=1, x, x², x³, …'))+block(tokens('I(f)=Q(f)'))+'<p>Para cada monomio, calcula la integral exacta, sustituye los valores de la función en la cuadratura y compara ambos resultados. Detente en el primer grado que no coincida.</p>';
+ if(rank===7)return '<strong>Determinar el grado de precisión y justificarlo.</strong><p>Las pruebas para los grados 0, 1 y 2 son exactas; la prueba del grado 3 falla. Por linealidad, cualquier polinomio de grado a lo sumo 2 es una combinación de los tres monomios exactos.</p>'+block(tokens('p(x)=a₀+a₁x+a₂x²'))+block(tokens('I(p)=Q(p)'))+'<p>El monomio cúbico es un contraejemplo, por lo que no se puede afirmar precisión de grado 3. Restamos uno al primer grado que falla.</p>'+block(tokens('m=3−1=2'))+'<p>Grado de precisión: 2 (opción b).</p>';
+ const k=rank-3;
+ const prefix=['<strong>Comprobar el grado 0: función constante.</strong><p>Comenzamos con f(x)=1, que representa los polinomios constantes.</p>','<strong>Comprobar el grado 1: función lineal.</strong><p>Como la constante fue exacta, probamos ahora f(x)=x.</p>','<strong>Comprobar el grado 2: función cuadrática.</strong><p>Como el grado 1 fue exacto, probamos f(x)=x².</p>','<strong>Comprobar el grado 3: función cúbica.</strong><p>Como el grado 2 fue exacto, probamos f(x)=x³.</p>'][k];
+ const exact=['2','2','8/3','4'][k],approx=['2','2','8/3','32/9'][k],fx=['1','4/3','16/9','64/27'][k];
+ const integrand=pow(mi('x'),k),anti=k===0?mi('x'):fraction(pow(mi('x'),k+1),mn(String(k+1)));
+ const atUpper=k===0?mn('2'):fraction(pow(mn('2'),k+1),mn(String(k+1))),atLower=k===0?mn('0'):fraction(pow(mn('0'),k+1),mn(String(k+1)));
+ const exactLine=tokens('I=')+integ('0','2',integrand+tokens('dx'))+mo('=')+bounded(anti);
+ const evalLine=tokens('I=')+atUpper+mo('−')+atLower+mo('=')+val(exact);
+ const z=k===0?mn('1'):pow(mn('0'),k),point=pow(par(frac('4','3')),k);
+ const fv=block(tokens('f(0)=')+z+(k>1?tokens('=0'):''))+block(tokens('f')+par(frac('4','3'))+mo('=')+point+(k>1?mo('=')+val(fx):''));
+ const qSub=tokens('Q=')+frac('1','2')+br(mn(k===0?'1':'0')+tokens('+3')+par(val(fx)));
+ const inner=['4','4','16/3','64/9'][k];
+ const qCalc=tokens('Q=')+frac('1','2')+par(val(inner))+mo('=')+val(approx);
+ const compare=k===3?block(tokens('I=4=')+frac('36','9')+mo('≠')+frac('32','9')+tokens('=Q'))+'<p>No coinciden. El grado 3 no es exacto y aquí se detienen las pruebas.</p>':block(tokens('I=Q=')+val(exact))+'<p>Coinciden. La cuadratura es exacta para este monomio; podemos continuar con el siguiente grado.</p>';
+ return prefix+block(tokens('f(x)=')+integrand)+'<p><strong>Integral exacta:</strong> '+(k===0?'la antiderivada de 1 es x.':'Aplicar la regla de potencias: aumentar el exponente en uno y dividir entre ese nuevo exponente.')+' Evaluar en el límite superior y restar el valor en el inferior.</p>'+block(exactLine)+block(evalLine)+'<p><strong>Cuadratura:</strong> evaluar el monomio en los dos nodos dados.</p>'+fv+'<p>Sustituir en la fórmula, multiplicar el segundo valor por 3, sumar y aplicar el factor 1/2.</p>'+block(qSub)+block(qCalc)+'<p><strong>Comparar:</strong></p>'+compare;
 }
+
 function errorOrderStepView(rank){
  const en=n=>sub(mi('E'),mn(String(n)));
  const errorValue=(coefficient,p)=>tokens(coefficient+'×')+sup(mn('10'),tokens('−'+p));
@@ -209,8 +217,8 @@ function optionMath(s){if(/^\d+\/\d+$/.test(s)){let [a,b]=s.split('/');return in
 // Preserve all wording and only format identifiable expressions in the original hints/solutions.
 function pretty(s){let re=/(\d+(?:\.\d+)?\s*×\s*10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+|(?:−|-)?\d+\/\d+|[a-zA-Zα][₀₁₂₃₄₅₆₇₈₉ᵢⱼ₊₋⁰¹²³⁴⁵⁶⁷⁸⁹′″‴]+|[a-zA-Z]\([−\d.,]+\)|[a-zA-Z]=[−\d.]+)/g;let out='',last=0;for(let m of String(s).matchAll(re)){out+=escMath(s.slice(last,m.index));let v=m[0];if(/^(?:−|-)?\d+\/\d+$/.test(v)){let [a,b]=v.split('/');out+=inline(frac(a,b))}else out+=eq(v);last=m.index+v.length}return out+escMath(s.slice(last))}
 
-const KEY='simulacrolab-parcial2-v1', blank=()=>({answer:[],hints:0,attempts:0,feedback:null,shown:false,locked:false}),fresh=()=>({simpsonDragVersion:1,trapOrderVersion:1,additionalOrderVersion:1,errorOrderVersion:1,first:Q.map(()=>({...blank(),complete:false,correct:false,errors:0,solutions:0,pending:false})),round:null,current:0,mode:'first',tab:'learn',timer:{remaining:6300000,started:null},tutor:0,level:'progresiva',tutorMode:'preguntas teóricas abiertas',tutorCount:'14'});
-let S=fresh();try{let old=JSON.parse(localStorage.getItem(KEY));if(old&&old.first?.length===Q.length){S={...S,...old};if(old.trapOrderVersion!==1){S.first[0]=fresh().first[0];if(S.round?.ids.includes(0)){S.round.ids=S.round.ids.filter(i=>i!==0);delete S.round.records[0];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===0||!S.round)){S.mode='first';S.current=0}S.trapOrderVersion=1}if(old.additionalOrderVersion!==1){const affected=[1,2];for(const i of affected)S.first[i]=fresh().first[i];if(S.round){S.round.ids=S.round.ids.filter(i=>!affected.includes(i));for(const i of affected)delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(affected.includes(S.current)||!S.round)){S.mode='first';}S.additionalOrderVersion=1}if(old.errorOrderVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorOrderVersion=1}if(old.simpsonDragVersion!==1){const i=1;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.simpsonDragVersion=1}}}catch(e){$('storage').hidden=false}
+const KEY='simulacrolab-parcial2-v1', blank=()=>({answer:[],hints:0,attempts:0,feedback:null,shown:false,locked:false}),fresh=()=>({precisionDragVersion:1,simpsonDragVersion:1,trapOrderVersion:1,additionalOrderVersion:1,errorOrderVersion:1,first:Q.map(()=>({...blank(),complete:false,correct:false,errors:0,solutions:0,pending:false})),round:null,current:0,mode:'first',tab:'learn',timer:{remaining:6300000,started:null},tutor:0,level:'progresiva',tutorMode:'preguntas teóricas abiertas',tutorCount:'14'});
+let S=fresh();try{let old=JSON.parse(localStorage.getItem(KEY));if(old&&old.first?.length===Q.length){S={...S,...old};if(old.trapOrderVersion!==1){S.first[0]=fresh().first[0];if(S.round?.ids.includes(0)){S.round.ids=S.round.ids.filter(i=>i!==0);delete S.round.records[0];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===0||!S.round)){S.mode='first';S.current=0}S.trapOrderVersion=1}if(old.additionalOrderVersion!==1){const affected=[1,2];for(const i of affected)S.first[i]=fresh().first[i];if(S.round){S.round.ids=S.round.ids.filter(i=>!affected.includes(i));for(const i of affected)delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(affected.includes(S.current)||!S.round)){S.mode='first';}S.additionalOrderVersion=1}if(old.errorOrderVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorOrderVersion=1}if(old.simpsonDragVersion!==1){const i=1;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.simpsonDragVersion=1}if(old.precisionDragVersion!==1){const i=2;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.precisionDragVersion=1}}}catch(e){$('storage').hidden=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('storage').hidden=false}}
 const complete=()=>S.first.filter(x=>x.complete).length, pending=()=>S.first.map((x,i)=>x.pending?i:-1).filter(i=>i>=0), ids=()=>S.mode==='review'&&S.round?S.round.ids:Q.map((_,i)=>i), rec=()=>S.mode==='review'?S.round.records[S.current]:S.first[S.current];
 function tab(id){S.tab=id;document.querySelectorAll('main>section').forEach(e=>e.hidden=e.id!==id);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(id==='practice')render();if(id==='review')reviewList();if(id==='tutor')renderTutor();if(id==='concepts')renderConcepts();updateBadge();save()}
