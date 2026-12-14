@@ -99,10 +99,25 @@ const orderDefinitions={
   ],
   permutation:[8,4,11,2,6,9,1,10,5,3,7],
   hints:['Al duplicar n, h se reduce a la mitad. Parte del modelo E(h)≈Chᵖ y divide el error anterior entre el nuevo.','Calcula los cocientes de A antes de los de B. Para B cuenta cuántas veces se duplica n desde 16 hasta 64; aplica el factor de reducción en cada duplicación.']
+ },
+ 4:{
+  labels:[
+   'Identificar el problema de valor inicial: y′=t+y², y(0)=1, h=0.2. Entonces t₀=0, w₀=1 y t₁=t₀+h=0.2. Se busca w₁≈y(0.2).',
+   'Escribir Taylor de orden 2 alrededor de tᵢ: wᵢ₊₁=wᵢ+h y′(tᵢ)+(h²/2)y″(tᵢ), evaluando las derivadas con y=wᵢ. Se necesitan la primera y la segunda derivada.',
+   'Identificar f(t,y)=t+y² a partir de y′=f(t,y). La primera derivada es f; para la segunda, derivar f(t,y(t)) respecto a t, porque y depende de t.',
+   'Aplicar la regla de la cadena: y″=d/dt[f(t,y(t))]=fₜ+fᵧ y′=fₜ+fᵧ f. Al derivar parcialmente f=t+y², fₜ=1 y fᵧ=2y.',
+   'Sustituir las derivadas parciales y la EDO en la expresión anterior: y″=1+2y(t+y²). Equivalentemente Df(t,y)=1+2yt+2y³.',
+   'Evaluar las dos derivadas en el estado inicial (t₀,w₀)=(0,1): f(0,1)=0+1²=1; Df(0,1)=1+2(1)(0+1²)=3.',
+   'Sustituir el estado inicial, el ancho y las derivadas en Taylor: w₁=1+0.2(1)+((0.2)²/2)(3). Los términos lineal y cuadrático corrigen el valor inicial.',
+   'Simplificar los términos: 0.2(1)=0.2; (0.2)²=0.04; 0.04/2=0.02; 0.02(3)=0.06.',
+   'Sumar los términos calculados: w₁=1+0.2+0.06=1.26. Por tanto y(0.2)≈1.26 mediante Taylor de orden 2 (opción d), no el valor exacto.'
+  ],
+  permutation:[7,4,9,1,6,2,8,3,5],
+  hints:['Taylor de orden 2 requiere la segunda derivada. Recuerda que y es una función de t, así que d(y²)/dt=2yy′.','Evalúa ambas derivadas en el punto inicial, no en el punto final. El término cuadrático incluye h²/2.']
  }
 };
 for(const [index,def] of Object.entries(orderDefinitions)){
- const q=Q[Number(index)];q.originalFields=q.fields;q.order=true;if([1,2,3].includes(Number(index)))q.dragOrder=true;
+ const q=Q[Number(index)];q.originalFields=q.fields;q.order=true;if([1,2,3,4].includes(Number(index)))q.dragOrder=true;
  q.fields=def.permutation.map(value=>({type:'order',value,tol:0,label:def.labels[value-1]}));q.hints=def.hints;
 }
 // Render only authored strings; student responses remain plain text in inputs and tutor prompts.
@@ -125,6 +140,7 @@ function tokens(s){
 }
 const frac=(a,b)=>fraction(tokens(a),tokens(b)), integ=(a,b,body)=>integral(tokens(a),tokens(b))+body, par=s=>mo('(')+s+mo(')'), br=s=>mo('[')+s+mo(']'), eq=s=>inline(tokens(s));
 function orderStepView(rank,index=0){
+ if(index===4)return taylorOrderStepView(rank);
  if(index===3)return errorOrderStepView(rank);
  if(index===1||index===2)return additionalOrderStepView(index,rank);
  const bracket=br(tokens('f₀ + 2(f₁+f₂+f₃) + f₄'));
@@ -199,6 +215,23 @@ function errorOrderStepView(rank){
  ];return views[rank-1];
 }
 
+function taylorOrderStepView(rank){
+ const halfStep=frac('h²','2');
+ const dt=frac('d','dt');
+ const partial=(den)=>fraction(mo('∂')+mi('f'),mo('∂')+mi(den));
+ const fT=sub(mi('f'),mi('t')), fY=sub(mi('f'),mi('y'));
+ const views=[
+  '<strong>Identificar los datos del problema de valor inicial.</strong><p>La ecuación diferencial indica cómo cambia y con respecto a t; la condición inicial da el valor desde el que se comienza. El ancho h determina cuánto avanzamos.</p>'+block(tokens('y′=t+y², y(0)=1, h=0.2'))+block(tokens('t₀=0, w₀=1'))+block(tokens('t₁=t₀+h=0+0.2=0.2'))+'<p>Buscamos una aproximación '+eq('w₁≈y(0.2)')+' mediante un único paso.</p>',
+  '<strong>Plantear la fórmula de Taylor de orden 2.</strong><p>La expansión de Taylor conserva el valor inicial, el término de primera derivada y el término de segunda derivada. Los términos de orden superior se omiten.</p>'+block(tokens('y(t+h)≈y(t)+hy′(t)+')+halfStep+tokens('y″(t)'))+block(tokens('wᵢ₊₁=wᵢ+hf(tᵢ,wᵢ)+')+halfStep+tokens('Df(tᵢ,wᵢ)'))+'<p>Aquí Df representa la derivada total de f respecto a t a lo largo de la solución. Necesitamos calcular f y Df.</p>',
+  '<strong>Identificar la primera derivada y preparar la segunda.</strong><p>La ecuación diferencial ya proporciona la primera derivada: el lado derecho es la función f. Para obtener la segunda derivada debemos derivar y′ respecto a t.</p>'+block(tokens('y′=f(t,y)=t+y²'))+block(tokens('y″=')+dt+br(tokens('f(t,y(t))')))+'<p>Importante: y depende de t. No se puede tratar y como una constante cuando se calcula la derivada total.</p>',
+  '<strong>Aplicar la regla de la cadena.</strong><p>La función f depende directamente de t e indirectamente de t a través de y. Se suman ambas contribuciones.</p>'+block(tokens('y″=')+partial('t')+mo('+')+partial('y')+frac('dy','dt'))+block(tokens('Df=')+fT+mo('+')+fY+mi('f'))+'<p>Para la derivada parcial respecto a t, se mantiene y constante. Para la parcial respecto a y, se mantiene t constante.</p>'+block(partial('t')+tokens('=1'))+block(partial('y')+tokens('=2y')),
+  '<strong>Construir la expresión de la segunda derivada.</strong><p>Reemplazar las parciales que acabamos de calcular y sustituir y′ por el lado derecho de la ecuación original.</p>'+block(tokens('y″=1+2yy′'))+block(tokens('y″=1+2y(t+y²)'))+block(tokens('Df(t,y)=1+2yt+2y³'))+'<p>La misma expresión se obtiene derivando directamente t+y²: la derivada de t es 1 y la de y² es 2yy′.</p>',
+  '<strong>Evaluar las derivadas en el estado inicial.</strong><p>Usar t=0 y y=1, pues todavía estamos en el inicio del paso. Primero calcular la pendiente.</p>'+block(tokens('f(0,1)=0+1²=1'))+'<p>Después sustituir el mismo punto en la segunda derivada.</p>'+block(tokens('Df(0,1)=1+2(1)(0+1²)'))+block(tokens('Df(0,1)=1+2(1)(1)=3'))+'<p>Ya tenemos los valores necesarios de las dos derivadas.</p>',
+  '<strong>Sustituir los datos en Taylor.</strong><p>Utilizar w₀=1, h=0.2, la primera derivada igual a 1 y la segunda igual a 3 en la fórmula del método.</p>'+block(tokens('w₁=w₀+hf(t₀,w₀)+')+halfStep+tokens('Df(t₀,w₀)'))+block(tokens('w₁=1+0.2(1)+')+frac('(0.2)²','2')+tokens('(3)'))+'<p>El término lineal corresponde al avance de Euler; el término cuadrático añade la corrección de Taylor de orden 2.</p>',
+  '<strong>Simplificar los términos por separado.</strong><p>Calcular el término de primera derivada. Para el cuadrático, elevar h al cuadrado, dividir entre 2 y luego multiplicar por la segunda derivada.</p>'+block(tokens('0.2(1)=0.2'))+block(tokens('(0.2)²=0.04'))+block(frac('0.04','2')+tokens('=0.02'))+block(tokens('0.02(3)=0.06'))+'<p>Las dos contribuciones están listas para sumarlas al valor inicial.</p>',
+  '<strong>Obtener la aproximación y concluir.</strong><p>Sumar el valor inicial y los dos términos calculados. El resultado corresponde a un solo paso de Taylor hasta t=0.2.</p>'+block(tokens('w₁=1+0.2+0.06=1.26'))+block(tokens('y(0.2)≈1.26'))+'<p>Respuesta: opción d. Es una aproximación numérica, no necesariamente la solución exacta.</p>'
+ ];return views[rank-1];
+}
 const commonODE='<p>Considere</p>'+block(tokens('y‴ = y y″ − (y′)² + t, 0 ≤ t ≤ 1'))+block(tokens('y(0)=1, y′(0)=−1, y″(0)=2')) ;
 const commonQuad='<p>Considere la cuadratura</p>'+block(integ('0','1',radical(mi('x'))+tokens('f(x) dx ≈ A f(x₁) + B f(1)')));
 const QUESTION_VIEW=[
@@ -206,7 +239,7 @@ const QUESTION_VIEW=[
  '<p>De una función '+eq('f')+' se sabe que '+eq('f(1)=2')+' y '+eq('f(3)=4')+', y que el trapecio compuesto con '+eq('n=2')+' para '+inline(integ('1','3',tokens('f(x) dx')))+' da 5. Determina la aproximación de Simpson con esos mismos nodos ordenando el procedimiento.</p>',
  '<p>El grado de precisión de</p>'+block(integ('0','2',tokens('f(x) dx ≈ '))+frac('1','2')+br(tokens('f(0)+3f')+par(frac('4','3'))))+'<p>Determina el grado de precisión ordenando las pruebas y la conclusión.</p>',
  '<p>Se aproxima una misma integral (con '+eq('f')+' suave) con dos reglas compuestas y se obtienen estos errores (ver tabla).</p><p>El error esperado de la regla B con '+eq('n=64')+' debe estimarse. Identifica además qué reglas podrían ser A y B en el contexto usual. Ordena el procedimiento completo.</p>',
- '<p>Para</p>'+block(tokens('y′=t+y², y(0)=1'))+'<p>un paso del método de Taylor de orden 2 con '+eq('h=0.2')+' da</p>',
+ '<p>Para</p>'+block(tokens('y′=t+y², y(0)=1'))+'<p>Determina la aproximación tras un paso del método de Taylor de orden 2 con '+eq('h=0.2')+' ordenando el procedimiento completo.</p>',
  '<p>La iteración</p>'+block(tokens('wᵢ₊₁ = wᵢ + h(tᵢ−wᵢ) + ')+frac('h²','2')+tokens('(1−tᵢ+wᵢ)'))+'<p>es el método de Taylor de orden 2 para</p>',
  '<p>De una función '+eq('f')+' se conoce la siguiente tabla.</p><p>La aproximación de '+eq('f′(1.2)')+' por diferencias hacia atrás con '+eq('h=0.1')+' es</p>',
  '<p>Con diferencias centradas se aproxima '+eq('f′(1)')+' para '+eq('f(x)=x⁴')+'. Con '+eq('h=0.1')+' el error absoluto es '+eq('E')+'.</p><p>Con '+eq('h=0.05')+' el error es</p>',
@@ -222,8 +255,8 @@ function optionMath(s){if(/^\d+\/\d+$/.test(s)){let [a,b]=s.split('/');return in
 // Preserve all wording and only format identifiable expressions in the original hints/solutions.
 function pretty(s){let re=/(\d+(?:\.\d+)?\s*×\s*10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+|(?:−|-)?\d+\/\d+|[a-zA-Zα][₀₁₂₃₄₅₆₇₈₉ᵢⱼ₊₋⁰¹²³⁴⁵⁶⁷⁸⁹′″‴]+|[a-zA-Z]\([−\d.,]+\)|[a-zA-Z]=[−\d.]+)/g;let out='',last=0;for(let m of String(s).matchAll(re)){out+=escMath(s.slice(last,m.index));let v=m[0];if(/^(?:−|-)?\d+\/\d+$/.test(v)){let [a,b]=v.split('/');out+=inline(frac(a,b))}else out+=eq(v);last=m.index+v.length}return out+escMath(s.slice(last))}
 
-const KEY='simulacrolab-parcial2-v1', blank=()=>({answer:[],hints:0,attempts:0,feedback:null,shown:false,locked:false}),fresh=()=>({errorDragVersion:1,precisionDragVersion:1,simpsonDragVersion:1,trapOrderVersion:1,additionalOrderVersion:1,errorOrderVersion:1,first:Q.map(()=>({...blank(),complete:false,correct:false,errors:0,solutions:0,pending:false})),round:null,current:0,mode:'first',tab:'learn',timer:{remaining:6300000,started:null},tutor:0,level:'progresiva',tutorMode:'preguntas teóricas abiertas',tutorCount:'14'});
-let S=fresh();try{let old=JSON.parse(localStorage.getItem(KEY));if(old&&old.first?.length===Q.length){S={...S,...old};if(old.trapOrderVersion!==1){S.first[0]=fresh().first[0];if(S.round?.ids.includes(0)){S.round.ids=S.round.ids.filter(i=>i!==0);delete S.round.records[0];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===0||!S.round)){S.mode='first';S.current=0}S.trapOrderVersion=1}if(old.additionalOrderVersion!==1){const affected=[1,2];for(const i of affected)S.first[i]=fresh().first[i];if(S.round){S.round.ids=S.round.ids.filter(i=>!affected.includes(i));for(const i of affected)delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(affected.includes(S.current)||!S.round)){S.mode='first';}S.additionalOrderVersion=1}if(old.errorOrderVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorOrderVersion=1}if(old.simpsonDragVersion!==1){const i=1;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.simpsonDragVersion=1}if(old.precisionDragVersion!==1){const i=2;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.precisionDragVersion=1}if(old.errorDragVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorDragVersion=1}}}catch(e){$('storage').hidden=false}
+const KEY='simulacrolab-parcial2-v1', blank=()=>({answer:[],hints:0,attempts:0,feedback:null,shown:false,locked:false}),fresh=()=>({taylorDragVersion:1,errorDragVersion:1,precisionDragVersion:1,simpsonDragVersion:1,trapOrderVersion:1,additionalOrderVersion:1,errorOrderVersion:1,first:Q.map(()=>({...blank(),complete:false,correct:false,errors:0,solutions:0,pending:false})),round:null,current:0,mode:'first',tab:'learn',timer:{remaining:6300000,started:null},tutor:0,level:'progresiva',tutorMode:'preguntas teóricas abiertas',tutorCount:'14'});
+let S=fresh();try{let old=JSON.parse(localStorage.getItem(KEY));if(old&&old.first?.length===Q.length){S={...S,...old};if(old.trapOrderVersion!==1){S.first[0]=fresh().first[0];if(S.round?.ids.includes(0)){S.round.ids=S.round.ids.filter(i=>i!==0);delete S.round.records[0];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===0||!S.round)){S.mode='first';S.current=0}S.trapOrderVersion=1}if(old.additionalOrderVersion!==1){const affected=[1,2];for(const i of affected)S.first[i]=fresh().first[i];if(S.round){S.round.ids=S.round.ids.filter(i=>!affected.includes(i));for(const i of affected)delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(affected.includes(S.current)||!S.round)){S.mode='first';}S.additionalOrderVersion=1}if(old.errorOrderVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorOrderVersion=1}if(old.simpsonDragVersion!==1){const i=1;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.simpsonDragVersion=1}if(old.precisionDragVersion!==1){const i=2;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.precisionDragVersion=1}if(old.errorDragVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorDragVersion=1}if(old.taylorDragVersion!==1){const i=4;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.taylorDragVersion=1}}}catch(e){$('storage').hidden=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('storage').hidden=false}}
 const complete=()=>S.first.filter(x=>x.complete).length, pending=()=>S.first.map((x,i)=>x.pending?i:-1).filter(i=>i>=0), ids=()=>S.mode==='review'&&S.round?S.round.ids:Q.map((_,i)=>i), rec=()=>S.mode==='review'?S.round.records[S.current]:S.first[S.current];
 function tab(id){S.tab=id;document.querySelectorAll('main>section').forEach(e=>e.hidden=e.id!==id);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(id==='practice')render();if(id==='review')reviewList();if(id==='tutor')renderTutor();if(id==='concepts')renderConcepts();updateBadge();save()}
