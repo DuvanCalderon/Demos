@@ -85,22 +85,24 @@ const orderDefinitions={
  },
  3:{
   labels:[
-   'Identificar el patrón de la tabla: n=4, 8, 16. Al duplicar n, el paso h=(b−a)/n se reduce a la mitad.',
-   'Relacionar esa reducción con el orden p: E(h)≈Chᵖ, E(h/2)≈E(h)/2ᵖ. Por tanto, Eₙ/E₂ₙ≈2ᵖ.',
-   'Aplicar la relación primero a la regla A: 0.032/0.008=4 y 0.008/0.002=4. Como 2ᵖ=4, p=2.',
-   'Aplicar la misma relación a la regla B: 0.0016/0.0001=16 y 0.0001/(6.25×10⁻⁶)=16. Como 2ᵖ=16, p=4.',
-   'Comparar los dos órdenes encontrados: A es de orden 2 (trapecio compuesto, identificación usual); B es de orden 4 (Simpson compuesto, identificación usual). El orden no identifica un método de manera única.',
-   'Para estimar el error de B, tomar E₁₆=6.25×10⁻⁶ y reconocer dos duplicaciones: 16→32→64. El error se divide entre 16 en cada duplicación.',
-   'Realizar la primera duplicación: E₃₂≈(6.25×10⁻⁶)/16=3.90625×10⁻⁷.',
-   'A partir del error anterior, realizar la segunda duplicación: E₆₄≈(3.90625×10⁻⁷)/16=2.44140625×10⁻⁸.',
-   'Redondear el resultado de la segunda duplicación y elegir la opción correspondiente: E₆₄≈2.4×10⁻⁸ (opción c).'
+   'Leer la tabla: n=4,8,16. A: 0.032,0.008,0.002. B: 0.0016,0.0001,0.00000625. Se busca el error de B en n=64 e identificar los órdenes de ambas reglas.',
+   'Relacionar n con el ancho: h=(b−a)/n. Al pasar de n a 2n, h nuevo=(b−a)/(2n)=h/2. El intervalo de integración permanece fijo.',
+   'Modelar el error absoluto mediante E(h)≈Chᵖ, donde C es aproximadamente constante y p es el orden. Al duplicar n, E(h/2)≈C(h/2)ᵖ=Chᵖ/2ᵖ.',
+   'Dividir los errores de dos mallas consecutivas: Eₙ/E₂ₙ≈Chᵖ/(Chᵖ/2ᵖ)=2ᵖ. El orden se obtiene mediante p≈log₂(Eₙ/E₂ₙ).',
+   'Aplicar la relación primero a A: 0.032/0.008=4 y 0.008/0.002=4. Como 2ᵖ≈4=2², p≈2. Cada duplicación divide el error de A entre 4.',
+   'Repetir con B: 0.0016/0.0001=16 y 0.0001/(6.25×10⁻⁶)=16. Como 2ᵖ≈16=2⁴, p≈4. Cada duplicación divide el error de B entre 16.',
+   'Interpretar ambos órdenes: el trapecio compuesto tiene error de orden O(h²) y Simpson 1/3 compuesto de orden O(h⁴) para funciones suficientemente suaves. En el contexto usual, A es trapecio y B es Simpson. El orden por sí solo no identifica un método de forma única.',
+   'Para estimar el error de B, partir de E₁₆=6.25×10⁻⁶. Como 64/16=4=2², se requieren dos duplicaciones: 16→32→64. Se divide entre 16 en cada duplicación.',
+   'Primera duplicación, n=16→32: E₃₂≈E₁₆/16=(6.25×10⁻⁶)/16=0.390625×10⁻⁶=3.90625×10⁻⁷.',
+   'Segunda duplicación, n=32→64: E₆₄≈E₃₂/16=(3.90625×10⁻⁷)/16=0.244140625×10⁻⁷=2.44140625×10⁻⁸.',
+   'Verificar con el factor total 16²=256: E₆₄≈E₁₆/256=2.44140625×10⁻⁸. Redondear a dos cifras significativas: 2.4×10⁻⁸ (opción c).'
   ],
-  permutation:[6,3,9,1,7,5,2,8,4],
-  hints:['Al duplicar n, h se reduce a la mitad. Divide el error anterior entre el nuevo y expresa el cociente como potencia de 2.','Identifica los órdenes de ambas reglas y después utiliza el de B para avanzar desde n=16 hasta n=64. Son dos duplicaciones.']
+  permutation:[8,4,11,2,6,9,1,10,5,3,7],
+  hints:['Al duplicar n, h se reduce a la mitad. Parte del modelo E(h)≈Chᵖ y divide el error anterior entre el nuevo.','Calcula los cocientes de A antes de los de B. Para B cuenta cuántas veces se duplica n desde 16 hasta 64; aplica el factor de reducción en cada duplicación.']
  }
 };
 for(const [index,def] of Object.entries(orderDefinitions)){
- const q=Q[Number(index)];q.originalFields=q.fields;q.order=true;if([1,2].includes(Number(index)))q.dragOrder=true;
+ const q=Q[Number(index)];q.originalFields=q.fields;q.order=true;if([1,2,3].includes(Number(index)))q.dragOrder=true;
  q.fields=def.permutation.map(value=>({type:'order',value,tol:0,label:def.labels[value-1]}));q.hints=def.hints;
 }
 // Render only authored strings; student responses remain plain text in inputs and tutor prompts.
@@ -177,23 +179,26 @@ function additionalOrderStepView(index,rank){
 }
 
 function errorOrderStepView(rank){
- const en=n=>sub(mi('E'),mn(String(n)));
- const errorValue=(coefficient,p)=>tokens(coefficient+'×')+sup(mn('10'),tokens('−'+p));
- const divide=(a,b)=>fraction(a,b);
- const power= sup(mn('2'),mi('p'));
- const e32=errorValue('3.90625',7),e16=errorValue('6.25',6),e64=errorValue('2.44140625',8);
+ const en=n=>sub(mi('E'),tokens(String(n)));
+ const ev=(coefficient,p)=>tokens(coefficient+'×')+sup(mn('10'),tokens('−'+p));
+ const power=sup(mn('2'),mi('p')),hp=sup(mi('h'),mi('p')),chp=mi('C')+hp;
+ const e16=ev('6.25',6),e32=ev('3.90625',7),e64=ev('2.44140625',8);
+ const ratio=fraction(en('n'),en('2n'));
  const views=[
-  'Identificar cómo cambia el número de subintervalos en la tabla.'+block(tokens('n:4→8→16'))+block(tokens('h=')+frac('b−a','n')+tokens(', h→')+frac('h','2'))+'<p>Al duplicar n, el ancho se reduce a la mitad.</p>',
-  'Con la reducción del ancho identificada, establecer la relación entre el error y el orden p.'+block(tokens('E(h)≈C')+sup(mi('h'),mi('p')))+block(tokens('E')+par(frac('h','2'))+mo('≈')+fraction(mi('C')+sup(mi('h'),mi('p')),power))+block(fraction(sub(mi('E'),mi('n')),sub(mi('E'),tokens('2n')))+mo('≈')+power),
-  'Usar la relación anterior primero con los errores de la regla A.'+block(frac('0.032','0.008')+tokens('=4'))+block(frac('0.008','0.002')+tokens('=4'))+block(power+tokens('≈4=2² ⇒ p=2')),
-  'Repetir el mismo análisis, ahora con los errores de la regla B.'+block(frac('0.0016','0.0001')+tokens('=16'))+block(divide(errorValue('1.0',4),e16)+tokens('=16'))+block(power+tokens('≈16=2⁴ ⇒ p=4')),
-  'Con los dos órdenes obtenidos, identificar las reglas habituales.'+block(tokens('p(A)=2, p(B)=4'))+'<p>A: trapecio compuesto. B: Simpson compuesto (identificaciones usuales). El orden por sí solo no determina de forma única el método.</p>',
-  'Para estimar el error de B, partir del último error conocido y contar las duplicaciones necesarias.'+block(en(16)+mo('=')+e16)+block(tokens('16→32→64'))+block(fraction(mn('1'),mn('16'))+tokens('×')+fraction(mn('1'),mn('16'))+mo('=')+frac('1','256'))+'<p>El error se divide entre 16 en cada duplicación.</p>',
-  'Realizar la primera duplicación de B, de 16 a 32 subintervalos.'+block(en(32)+mo('≈')+divide(e16,mn('16'))+mo('=')+e32),
-  'Con el error de 32 subintervalos, realizar la segunda duplicación, hasta 64.'+block(en(64)+mo('≈')+divide(e32,mn('16'))+mo('=')+e64),
-  'Redondear el resultado de la segunda duplicación y concluir.'+block(en(64)+mo('≈')+errorValue('2.4',8))+'<p>Respuesta: opción c.</p>'
+  '<strong>Identificar los datos y el objetivo.</strong><p>La tabla muestra errores absolutos para dos reglas que aproximan la misma integral. El número de subintervalos aumenta de 4 a 8 y de 8 a 16.</p>'+block(tokens('n:4→8→16'))+block(tokens('A:0.032, 0.008, 0.002'))+block(tokens('B:0.0016, 0.0001, 0.00000625'))+'<p>Debemos determinar los órdenes de ambas reglas, identificar los métodos habituales y estimar el error de B cuando n=64.</p>',
+  '<strong>Relacionar el número de subintervalos con el ancho.</strong><p>El intervalo de integración no cambia. Su longitud b−a se divide entre el número de subintervalos.</p>'+block(tokens('h=')+frac('b−a','n'))+block(sub(mi('h'),tokens('nuevo'))+mo('=')+frac('b−a','2n')+mo('=')+frac('1','2')+frac('b−a','n')+mo('=')+frac('h','2'))+'<p>Por tanto, duplicar n equivale a reducir el ancho h a la mitad.</p>',
+  '<strong>Establecer el modelo de error.</strong><p>Para una función suficientemente suave y en el régimen de convergencia, el error suele comportarse aproximadamente como una constante C por una potencia del ancho h. El exponente p es el orden del método.</p>'+block(tokens('E(h)≈')+chp)+'<p>Al sustituir el nuevo ancho h/2, el exponente afecta tanto al numerador como al denominador.</p>'+block(mi('E')+par(frac('h','2'))+mo('≈')+mi('C')+sup(par(frac('h','2')),mi('p'))+mo('=')+fraction(chp,power))+'<p>El nuevo error es aproximadamente el anterior dividido entre una potencia de 2.</p>',
+  '<strong>Despejar la relación que permite hallar el orden.</strong><p>Dividir el error de la malla más gruesa entre el error de la malla con el doble de subintervalos. El factor común se cancela.</p>'+block(ratio+mo('≈')+fraction(chp,fraction(chp,power))+mo('=')+power)+block(tokens('p≈')+sub(mi('log'),mn('2'))+par(ratio))+'<p>Si el cociente es 4, por ejemplo, buscamos la potencia de 2 que produce 4. Usaremos esta misma relación para ambas reglas.</p>',
+  '<strong>Calcular el orden de la regla A.</strong><p>Aplicar el cociente anterior a las dos parejas consecutivas de errores para comprobar que el patrón se repite.</p>'+block(fraction(en(4),en(8))+mo('=')+frac('0.032','0.008')+tokens('=4'))+block(fraction(en(8),en(16))+mo('=')+frac('0.008','0.002')+tokens('=4'))+block(power+tokens('≈4=2² ⇒ p≈2'))+'<p>La regla A presenta comportamiento de orden 2: cada duplicación de n reduce su error aproximadamente a una cuarta parte.</p>',
+  '<strong>Calcular el orden de la regla B.</strong><p>Repetir el mismo análisis con sus propios errores. Podemos expresar los números en notación científica para facilitar la división.</p>'+block(fraction(en(4),en(8))+mo('=')+fraction(ev('1.6',3),ev('1.0',4))+mo('=')+tokens('1.6×10=16'))+block(fraction(en(8),en(16))+mo('=')+fraction(ev('1.0',4),e16)+mo('=')+frac('100','6.25')+tokens('=16'))+block(power+tokens('≈16=2⁴ ⇒ p≈4'))+'<p>La regla B presenta comportamiento de orden 4: cada duplicación de n divide su error aproximadamente entre 16.</p>',
+  '<strong>Interpretar los órdenes de las reglas.</strong><p>En el contexto habitual de cuadraturas compuestas, para funciones suficientemente suaves, el trapecio tiene orden 2 y Simpson 1/3 tiene orden 4.</p>'+block(tokens('A: p≈2, O(h²)'))+block(tokens('B: p≈4, O(h⁴)'))+'<p>Por ello identificamos usualmente A con trapecio compuesto y B con Simpson compuesto. El orden observado es compatible con estos métodos, pero no demuestra que sean los únicos posibles.</p>',
+  '<strong>Preparar la estimación del error de B.</strong><p>Tomar el último error conocido de la tabla y calcular cuántas duplicaciones hacen falta para llegar a n=64.</p>'+block(en(16)+mo('=')+e16)+block(frac('64','16')+tokens('=4=2²'))+block(tokens('16→32→64'))+'<p>Son dos duplicaciones. Como B tiene orden 4, el factor de reducción en cada una es 16.</p>'+block(frac('1','2⁴')+mo('=')+frac('1','16')),
+  '<strong>Calcular el error tras la primera duplicación.</strong><p>Pasar de 16 a 32 subintervalos. Dividir el error de B entre 16, y normalizar la notación científica desplazando la coma una posición.</p>'+block(en(32)+mo('≈')+fraction(en(16),mn('16'))+mo('=')+fraction(e16,mn('16')))+block(en(32)+mo('≈')+ev('0.390625',6)+mo('=')+e32),
+  '<strong>Calcular el error tras la segunda duplicación.</strong><p>Ahora pasar de 32 a 64. Usar el error recién calculado, no volver a usar el de 16 subintervalos. Dividir nuevamente entre 16.</p>'+block(en(64)+mo('≈')+fraction(en(32),mn('16'))+mo('=')+fraction(e32,mn('16')))+block(en(64)+mo('≈')+ev('0.244140625',7)+mo('=')+e64),
+  '<strong>Verificar y seleccionar la respuesta.</strong><p>Como comprobación, las dos divisiones sucesivas equivalen a dividir el error inicial entre 256.</p>'+block(tokens('16×16=256'))+block(en(64)+mo('≈')+fraction(e16,mn('256'))+mo('=')+e64)+'<p>Redondear a dos cifras significativas y elegir la opción correspondiente.</p>'+block(en(64)+mo('≈')+ev('2.4',8))+'<p>Respuesta: opción c.</p>'
  ];return views[rank-1];
 }
+
 const commonODE='<p>Considere</p>'+block(tokens('y‴ = y y″ − (y′)² + t, 0 ≤ t ≤ 1'))+block(tokens('y(0)=1, y′(0)=−1, y″(0)=2')) ;
 const commonQuad='<p>Considere la cuadratura</p>'+block(integ('0','1',radical(mi('x'))+tokens('f(x) dx ≈ A f(x₁) + B f(1)')));
 const QUESTION_VIEW=[
@@ -217,8 +222,8 @@ function optionMath(s){if(/^\d+\/\d+$/.test(s)){let [a,b]=s.split('/');return in
 // Preserve all wording and only format identifiable expressions in the original hints/solutions.
 function pretty(s){let re=/(\d+(?:\.\d+)?\s*×\s*10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+|(?:−|-)?\d+\/\d+|[a-zA-Zα][₀₁₂₃₄₅₆₇₈₉ᵢⱼ₊₋⁰¹²³⁴⁵⁶⁷⁸⁹′″‴]+|[a-zA-Z]\([−\d.,]+\)|[a-zA-Z]=[−\d.]+)/g;let out='',last=0;for(let m of String(s).matchAll(re)){out+=escMath(s.slice(last,m.index));let v=m[0];if(/^(?:−|-)?\d+\/\d+$/.test(v)){let [a,b]=v.split('/');out+=inline(frac(a,b))}else out+=eq(v);last=m.index+v.length}return out+escMath(s.slice(last))}
 
-const KEY='simulacrolab-parcial2-v1', blank=()=>({answer:[],hints:0,attempts:0,feedback:null,shown:false,locked:false}),fresh=()=>({precisionDragVersion:1,simpsonDragVersion:1,trapOrderVersion:1,additionalOrderVersion:1,errorOrderVersion:1,first:Q.map(()=>({...blank(),complete:false,correct:false,errors:0,solutions:0,pending:false})),round:null,current:0,mode:'first',tab:'learn',timer:{remaining:6300000,started:null},tutor:0,level:'progresiva',tutorMode:'preguntas teóricas abiertas',tutorCount:'14'});
-let S=fresh();try{let old=JSON.parse(localStorage.getItem(KEY));if(old&&old.first?.length===Q.length){S={...S,...old};if(old.trapOrderVersion!==1){S.first[0]=fresh().first[0];if(S.round?.ids.includes(0)){S.round.ids=S.round.ids.filter(i=>i!==0);delete S.round.records[0];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===0||!S.round)){S.mode='first';S.current=0}S.trapOrderVersion=1}if(old.additionalOrderVersion!==1){const affected=[1,2];for(const i of affected)S.first[i]=fresh().first[i];if(S.round){S.round.ids=S.round.ids.filter(i=>!affected.includes(i));for(const i of affected)delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(affected.includes(S.current)||!S.round)){S.mode='first';}S.additionalOrderVersion=1}if(old.errorOrderVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorOrderVersion=1}if(old.simpsonDragVersion!==1){const i=1;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.simpsonDragVersion=1}if(old.precisionDragVersion!==1){const i=2;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.precisionDragVersion=1}}}catch(e){$('storage').hidden=false}
+const KEY='simulacrolab-parcial2-v1', blank=()=>({answer:[],hints:0,attempts:0,feedback:null,shown:false,locked:false}),fresh=()=>({errorDragVersion:1,precisionDragVersion:1,simpsonDragVersion:1,trapOrderVersion:1,additionalOrderVersion:1,errorOrderVersion:1,first:Q.map(()=>({...blank(),complete:false,correct:false,errors:0,solutions:0,pending:false})),round:null,current:0,mode:'first',tab:'learn',timer:{remaining:6300000,started:null},tutor:0,level:'progresiva',tutorMode:'preguntas teóricas abiertas',tutorCount:'14'});
+let S=fresh();try{let old=JSON.parse(localStorage.getItem(KEY));if(old&&old.first?.length===Q.length){S={...S,...old};if(old.trapOrderVersion!==1){S.first[0]=fresh().first[0];if(S.round?.ids.includes(0)){S.round.ids=S.round.ids.filter(i=>i!==0);delete S.round.records[0];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===0||!S.round)){S.mode='first';S.current=0}S.trapOrderVersion=1}if(old.additionalOrderVersion!==1){const affected=[1,2];for(const i of affected)S.first[i]=fresh().first[i];if(S.round){S.round.ids=S.round.ids.filter(i=>!affected.includes(i));for(const i of affected)delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(affected.includes(S.current)||!S.round)){S.mode='first';}S.additionalOrderVersion=1}if(old.errorOrderVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorOrderVersion=1}if(old.simpsonDragVersion!==1){const i=1;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.simpsonDragVersion=1}if(old.precisionDragVersion!==1){const i=2;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.precisionDragVersion=1}if(old.errorDragVersion!==1){const i=3;S.first[i]=fresh().first[i];if(S.round?.ids.includes(i)){S.round.ids=S.round.ids.filter(id=>id!==i);delete S.round.records[i];if(!S.round.ids.length)S.round=null}if(S.mode==='review'&&(S.current===i||!S.round))S.mode='first';S.errorDragVersion=1}}}catch(e){$('storage').hidden=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('storage').hidden=false}}
 const complete=()=>S.first.filter(x=>x.complete).length, pending=()=>S.first.map((x,i)=>x.pending?i:-1).filter(i=>i>=0), ids=()=>S.mode==='review'&&S.round?S.round.ids:Q.map((_,i)=>i), rec=()=>S.mode==='review'?S.round.records[S.current]:S.first[S.current];
 function tab(id){S.tab=id;document.querySelectorAll('main>section').forEach(e=>e.hidden=e.id!==id);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(id==='practice')render();if(id==='review')reviewList();if(id==='tutor')renderTutor();if(id==='concepts')renderConcepts();updateBadge();save()}
